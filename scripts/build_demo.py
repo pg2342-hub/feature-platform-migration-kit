@@ -13,7 +13,8 @@ CSS = (ROOT / "scripts" / "_starter_css.txt").read_text()
 e = html.escape
 
 PAGE_CSS = """
-.scroll{overflow-x:auto;max-width:100%}
+.scroll{overflow-x:auto;max-width:100%;min-width:0}
+.point{overflow-wrap:anywhere}
 @media (max-width:640px){.hv{display:none}.tiebox{padding:0 12px 8px}}
 .tiebox{padding:0 24px 8px}.tiebox table{width:100%}.tiebox td code{font:400 13px/1.35 var(--mono);overflow-wrap:anywhere}
 .ties{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:0;border-top:1px solid var(--rule-soft)}
@@ -106,18 +107,26 @@ def main():
     mrows = ""
     if runs:
         for name in sorted(runs[0]["views"]):
-            cells = []
-            for r in runs:
-                v = r["views"].get(name, {})
-                c = v.get("cases") or []
-                sm = v.get("smoke") or {}
-                txt = ("Pass" if v.get("passed") else "Fail") + (f", {sum(x['ok'] for x in c)}/{len(c)} cases" if c else "") + \
-                      (f", {sm.get('ok')}/{sm.get('calls')} real users" if sm else "")
-                cells.append(f'<td class="v {"ok" if v.get("passed") else "bad"}">{e(txt)}</td>')
-            flags = "; ".join(runs[0]["views"].get(name, {}).get("flags") or [])
-            mrows += f'<tr><td class="tx"><code>{e(name)}</code>{f"<div class=ch>{e(flags)}</div>" if flags else ""}</td>{"".join(cells)}</tr>'
-        mhead = "".join(f"<th>Run {i + 1}</th>" for i in range(len(runs)))
-        model_table = f'<div class="scroll"><table class="t"><thead><tr><th>View</th>{mhead}</tr></thead><tbody>{mrows}</tbody></table></div>'
+            vs = [r["views"].get(name, {}) for r in runs]
+            passed = sum(bool(v.get("passed")) for v in vs)
+            v0 = vs[0]
+            c = v0.get("cases") or []
+            sm = v0.get("smoke") or {}
+            detail = ", ".join(x for x in [f"{sum(x['ok'] for x in c)}/{len(c)} test cases" if c else "",
+                                           f"{sm.get('ok')}/{sm.get('calls')} real users" if sm else ""] if x)
+            why = ""
+            for i, v in enumerate(vs):
+                if not v.get("passed"):
+                    errs = [x.get("error") for x in (v.get("cases") or []) if x.get("error")] + \
+                           [(v.get("smoke") or {}).get("first_error"), v.get("error")]
+                    err = next((x for x in errs if x), "a test case returned the wrong value")
+                    why = f"Run {i + 1}: {err}"
+                    break
+            res = f"{passed} of {len(vs)} runs passed" + (" (shipped)" if passed == len(vs) else " (goes to a person)")
+            flags = " ".join(v0.get("flags") or [])
+            mrows += (f'<tr><td class="tx"><code>{e(name)}</code>{f"<div class=ch>{e(flags)}</div>" if flags else ""}</td>'
+                      f'<td class="v {"ok" if passed == len(vs) else "bad"}">{e(res)}<div class=ch>{e(why or "Run 1: " + detail)}</div></td></tr>')
+        model_table = f'<div class="scroll"><table class="t"><thead><tr><th>View and the model\'s notes</th><th>Result</th></tr></thead><tbody>{mrows}</tbody></table></div>'
     else:
         model_table = '<p class="note">The model step has not run yet.</p>'
 

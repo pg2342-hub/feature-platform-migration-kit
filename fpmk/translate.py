@@ -136,8 +136,10 @@ def parse_answer(view_name: str, text: str) -> dict:
             names = {a.name.split(".")[0] for a in n.names} | ({n.module.split(".")[0]} if getattr(n, "module", None) else set())
             if names & banned:
                 raise ValueError(f"uses a banned import: {names & banned}")
-    checks = re.findall(r"# CHECK:(.*)", code)
-    return {"fields": fields, "resolver": resolver.strip() + "\n", "checks": [c.strip() for c in checks]}
+    # a CHECK comment runs on over the following comment lines
+    checks = [" ".join(re.sub(r"\s*#\s?", " ", m).split())
+              for m in re.findall(r"# CHECK:(.*(?:\n[ \t]*#(?! CHECK:).*)*)", code)]
+    return {"fields": fields, "resolver": resolver.strip() + "\n", "checks": checks}
 
 
 def splice(module_src: str, answers: dict[str, dict]) -> str:
