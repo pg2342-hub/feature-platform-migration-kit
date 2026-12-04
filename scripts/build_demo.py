@@ -15,6 +15,7 @@ e = html.escape
 PAGE_CSS = """
 .scroll{overflow-x:auto;max-width:100%;min-width:0}
 .point{overflow-wrap:anywhere}
+.tx code{overflow-wrap:anywhere}
 @media (max-width:640px){.hv{display:none}.tiebox{padding:0 12px 8px}}
 .tiebox{padding:0 24px 8px}.tiebox table{width:100%}.tiebox td code{font:400 13px/1.35 var(--mono);overflow-wrap:anywhere}
 .ties{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:0;border-top:1px solid var(--rule-soft)}
