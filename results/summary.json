@@ -1,0 +1,504 @@
+{
+  "tecton_sha": "4b1f1f0fe8cf2361c17b82ae090bd4b442345ca5",
+  "views": 26,
+  "routes": {
+    "code": [
+      "last_transaction_amount",
+      "last_transaction_amount_pyspark",
+      "last_transaction_amount_sql",
+      "merchant_fraud_rate",
+      "transaction_amount_is_high",
+      "transaction_amount_is_higher_than_average",
+      "user_continuous_transaction_count",
+      "user_home_location",
+      "user_merchant_transaction_count",
+      "user_transaction_amount_metrics",
+      "user_transaction_counts"
+    ],
+    "model": [
+      "complex_data_type_odfv",
+      "transaction_distance_from_home",
+      "transaction_user_is_adult",
+      "user_age",
+      "user_credit_card_issuer",
+      "user_date_of_birth",
+      "user_distinct_merchant_transaction_count_30d",
+      "user_recent_transactions",
+      "user_to_user_distance",
+      "user_weekend_transaction_count_30d"
+    ],
+    "person": [
+      "user_approx_distinct_merchant_transaction_count_30d",
+      "user_median_transaction_amount_30d",
+      "user_transaction_aggregates_by_category",
+      "user_transaction_aggregation_features",
+      "user_transaction_sums"
+    ]
+  },
+  "generated_by_code": [
+    "merchant_fraud_rate",
+    "user_merchant_transaction_count",
+    "user_transaction_counts",
+    "user_continuous_transaction_count",
+    "user_transaction_amount_metrics",
+    "last_transaction_amount",
+    "last_transaction_amount_pyspark",
+    "last_transaction_amount_sql",
+    "transaction_amount_is_high",
+    "transaction_amount_is_higher_than_average",
+    "user_home_location"
+  ],
+  "translated_and_shipped": [
+    "transaction_user_is_adult",
+    "user_age",
+    "user_recent_transactions",
+    "user_weekend_transaction_count_30d"
+  ],
+  "model_runs": [
+    {
+      "run": "run1.json",
+      "views": {
+        "transaction_user_is_adult": {
+          "usage": {
+            "input": 755,
+            "output": 1989,
+            "cache_read": 0,
+            "cache_write": 6438
+          },
+          "cases": [],
+          "smoke": {
+            "calls": 20,
+            "ok": 20,
+            "first_error": null
+          },
+          "flags": [
+            "Tecton declares online=False and offline=False, so this view is never",
+            "the age test uses 18*365 days and ignores leap days, so users within about"
+          ],
+          "passed": true
+        },
+        "user_credit_card_issuer": {
+          "usage": {
+            "input": 735,
+            "output": 2155,
+            "cache_read": 6438,
+            "cache_write": 0
+          },
+          "cases": [
+            {
+              "origin": "SPEC",
+              "ok": false,
+              "error": "KeyError: 'no test value for input User.users__signup_timestamp'"
+            },
+            {
+              "origin": "SPEC",
+              "ok": false,
+              "error": "KeyError: 'no test value for input User.users__signup_timestamp'"
+            },
+            {
+              "origin": "SPEC",
+              "ok": false,
+              "error": "KeyError: 'no test value for input User.users__signup_timestamp'"
+            },
+            {
+              "origin": "SPEC",
+              "ok": false,
+              "error": "KeyError: 'no test value for input User.users__signup_timestamp'"
+            }
+          ],
+          "smoke": {
+            "calls": 20,
+            "ok": 20,
+            "first_error": null
+          },
+          "flags": [
+            "Tecton declares this view with online=False and offline=False, so it"
+          ],
+          "passed": false
+        },
+        "user_date_of_birth": {
+          "usage": {
+            "input": 679,
+            "output": 1909,
+            "cache_read": 6438,
+            "cache_write": 0
+          },
+          "cases": [
+            {
+              "origin": "SPEC",
+              "ok": false,
+              "error": "KeyError: 'no test value for input User.users__signup_timestamp'"
+            }
+          ],
+          "smoke": {
+            "calls": 20,
+            "ok": 20,
+            "first_error": null
+          },
+          "flags": [
+            "Tecton declares online=False and offline=False, so this view is never"
+          ],
+          "passed": false
+        },
+        "user_distinct_merchant_transaction_count_30d": {
+          "usage": {
+            "input": 1027,
+            "output": 3422,
+            "cache_read": 6438,
+            "cache_write": 0
+          },
+          "cases": [
+            {
+              "origin": "TECTON",
+              "ok": true,
+              "expected": {
+                "user_distinct_merchant_transaction_count_30d__distinct_merchant_transaction_count_30d": 2
+              },
+              "got": {
+                "user_distinct_merchant_transaction_count_30d__distinct_merchant_transaction_count_30d": 2
+              }
+            },
+            {
+              "origin": "TECTON",
+              "ok": true,
+              "expected": {
+                "user_distinct_merchant_transaction_count_30d__distinct_merchant_transaction_count_30d": 1
+              },
+              "got": {
+                "user_distinct_merchant_transaction_count_30d__distinct_merchant_transaction_count_30d": 1
+              }
+            },
+            {
+              "origin": "SPEC",
+              "ok": false,
+              "expected": {
+                "user_distinct_merchant_transaction_count_30d__distinct_merchant_transaction_count_30d": 0
+              },
+              "got": {
+                "user_distinct_merchant_transaction_count_30d__distinct_merchant_transaction_count_30d": null
+              }
+            }
+          ],
+          "smoke": {
+            "calls": 20,
+            "ok": 20,
+            "first_error": null
+          },
+          "flags": [
+            "ttl is 2 days but batch_schedule is 1 day. If the user has no transactions"
+          ],
+          "passed": false
+        },
+        "user_weekend_transaction_count_30d": {
+          "usage": {
+            "input": 643,
+            "output": 1132,
+            "cache_read": 6438,
+            "cache_write": 0
+          },
+          "cases": [],
+          "smoke": {
+            "calls": 20,
+            "ok": 20,
+            "first_error": null
+          },
+          "flags": [
+            "Tecton's 'count' counts non-null values of is_weekend. The column is 0 or 1 and"
+          ],
+          "passed": true
+        },
+        "complex_data_type_odfv": {
+          "usage": {
+            "input": 839,
+            "output": 1796,
+            "cache_read": 6438,
+            "cache_write": 0
+          },
+          "cases": [],
+          "smoke": {
+            "calls": 20,
+            "ok": 0,
+            "first_error": "KeyError: 'no test value for input Transaction.request_string_map'"
+          },
+          "flags": [
+            "Tecton always sets string_field to None, so the output struct's"
+          ],
+          "passed": false
+        },
+        "transaction_distance_from_home": {
+          "usage": {
+            "input": 483,
+            "output": 1019,
+            "cache_read": 6438,
+            "cache_write": 0
+          },
+          "cases": [
+            {
+              "origin": "SPEC",
+              "ok": false,
+              "error": "KeyError: 'no test value for input Transaction.user.user_home_location__lat'"
+            }
+          ],
+          "smoke": {
+            "calls": 20,
+            "ok": 0,
+            "first_error": "KeyError: 'no test value for input Transaction.user.user_home_location__lat'"
+          },
+          "flags": [
+            "Tecton passes user_home_location values to haversine() unguarded."
+          ],
+          "passed": false
+        },
+        "user_age": {
+          "usage": {
+            "input": 469,
+            "output": 1494,
+            "cache_read": 6438,
+            "cache_write": 0
+          },
+          "cases": [
+            {
+              "origin": "TECTON",
+              "ok": true,
+              "expected": {
+                "user_age__user_age": 10387
+              },
+              "got": {
+                "user_age__user_age": 10387
+              }
+            }
+          ],
+          "smoke": {
+            "calls": 20,
+            "ok": 20,
+            "first_error": null
+          },
+          "flags": [],
+          "passed": true
+        },
+        "user_to_user_distance": {
+          "usage": {
+            "input": 551,
+            "output": 1878,
+            "cache_read": 6438,
+            "cache_write": 0
+          },
+          "cases": [
+            {
+              "origin": "SPEC",
+              "ok": false,
+              "error": "KeyError: 'no test value for input Transaction.user.user_home_location__lat'"
+            }
+          ],
+          "smoke": {
+            "calls": 20,
+            "ok": 0,
+            "first_error": "KeyError: 'no test value for input Transaction.user.user_home_location__lat'"
+          },
+          "flags": [
+            "In Tecton, a missing home location (no row, or ttl expired) passes"
+          ],
+          "passed": false
+        },
+        "user_recent_transactions": {
+          "usage": {
+            "input": 691,
+            "output": 2003,
+            "cache_read": 6438,
+            "cache_write": 0
+          },
+          "cases": [],
+          "smoke": {
+            "calls": 20,
+            "ok": 20,
+            "first_error": null
+          },
+          "flags": [
+            "aggregation_leading_edge=LATEST_EVENT_TIME anchors the online window",
+            "online=False and offline=False, so Tecton never materializes this",
+            "with no events in the window Tecton serves null, not an empty list."
+          ],
+          "passed": true
+        }
+      }
+    }
+  ],
+  "model_cost_usd": 0.22,
+  "definition_checks": {
+    "merchant_fraud_rate": [
+      "Tecton serves this view in 24h tiles, so a value can be up to a full tile old. The Chalk version computes at request time; the parity run uses a tile-aligned mode first, then measures the freshness gain."
+    ],
+    "user_approx_distinct_merchant_transaction_count_30d": [
+      "Tecton serves this view in 24h tiles, so a value can be up to a full tile old. The Chalk version computes at request time; the parity run uses a tile-aligned mode first, then measures the freshness gain."
+    ],
+    "user_distinct_merchant_transaction_count_30d": [
+      "Source uses select_range with incremental backfills: the value is recomputed once per batch run over a 30-day lookback and served until the next run."
+    ],
+    "user_median_transaction_amount_30d": [
+      "Tecton serves this view in 24h tiles, so a value can be up to a full tile old. The Chalk version computes at request time; the parity run uses a tile-aligned mode first, then measures the freshness gain."
+    ],
+    "user_merchant_transaction_count": [
+      "Tecton serves this view in 24h tiles, so a value can be up to a full tile old. The Chalk version computes at request time; the parity run uses a tile-aligned mode first, then measures the freshness gain."
+    ],
+    "user_transaction_sums": [
+      "Tecton serves this view in 24h tiles, so a value can be up to a full tile old. The Chalk version computes at request time; the parity run uses a tile-aligned mode first, then measures the freshness gain."
+    ],
+    "user_transaction_counts": [
+      "Tecton serves this view in 24h tiles, so a value can be up to a full tile old. The Chalk version computes at request time; the parity run uses a tile-aligned mode first, then measures the freshness gain."
+    ],
+    "user_weekend_transaction_count_30d": [
+      "is_weekend_count_30d_1d: 'count' over the 0/1 column 'is_weekend' counts every transaction, weekend or not. The name suggests 'sum' was meant.",
+      "Tecton serves this view in 24h tiles, so a value can be up to a full tile old. The Chalk version computes at request time; the parity run uses a tile-aligned mode first, then measures the freshness gain."
+    ]
+  },
+  "parity": {
+    "data": {
+      "transactions": 33809,
+      "users": 46,
+      "merchants": 693,
+      "first": "2021-01-01 05:03:00+00:00",
+      "last": "2024-12-31 00:59:00+00:00",
+      "scored_events": 1000,
+      "fraud_events": 200
+    },
+    "tecton_compat": {
+      "user_transaction_amount_metrics__amt_sum_1h_continuous": {
+        "rows": 1000,
+        "match": 1000
+      },
+      "user_transaction_amount_metrics__amt_sum_1d_continuous": {
+        "rows": 1000,
+        "match": 1000
+      },
+      "user_transaction_amount_metrics__amt_sum_3d_continuous": {
+        "rows": 1000,
+        "match": 1000
+      },
+      "user_transaction_amount_metrics__amt_mean_1h_continuous": {
+        "rows": 1000,
+        "match": 1000
+      },
+      "user_transaction_amount_metrics__amt_mean_1d_continuous": {
+        "rows": 1000,
+        "match": 1000
+      },
+      "user_transaction_amount_metrics__amt_mean_3d_continuous": {
+        "rows": 1000,
+        "match": 1000
+      },
+      "user_transaction_counts__transaction_count_1d_1d": {
+        "rows": 1000,
+        "match": 1000
+      },
+      "user_transaction_counts__transaction_count_30d_1d": {
+        "rows": 1000,
+        "match": 1000
+      },
+      "user_transaction_counts__transaction_count_90d_1d": {
+        "rows": 1000,
+        "match": 1000
+      },
+      "user_distinct_merchant_transaction_count_30d__distinct_merchant_transaction_count_30d": {
+        "status": "not generated"
+      },
+      "merchant_fraud_rate__is_fraud_mean_1d_1d": {
+        "rows": 1000,
+        "match": 1000
+      },
+      "merchant_fraud_rate__is_fraud_mean_30d_1d": {
+        "rows": 1000,
+        "match": 1000
+      },
+      "merchant_fraud_rate__is_fraud_mean_90d_1d": {
+        "rows": 1000,
+        "match": 1000
+      },
+      "transaction_amount_is_higher_than_average__transaction_amount_is_higher_than_average": {
+        "rows": 1000,
+        "match": 1000
+      }
+    },
+    "fresh": {
+      "user_transaction_amount_metrics__amt_sum_1h_continuous": {
+        "rows": 1000,
+        "match": 1000
+      },
+      "user_transaction_amount_metrics__amt_sum_1d_continuous": {
+        "rows": 1000,
+        "match": 1000
+      },
+      "user_transaction_amount_metrics__amt_sum_3d_continuous": {
+        "rows": 1000,
+        "match": 1000
+      },
+      "user_transaction_amount_metrics__amt_mean_1h_continuous": {
+        "rows": 1000,
+        "match": 1000
+      },
+      "user_transaction_amount_metrics__amt_mean_1d_continuous": {
+        "rows": 1000,
+        "match": 1000
+      },
+      "user_transaction_amount_metrics__amt_mean_3d_continuous": {
+        "rows": 1000,
+        "match": 1000
+      },
+      "user_transaction_counts__transaction_count_1d_1d": {
+        "rows": 1000,
+        "match": 1000
+      },
+      "user_transaction_counts__transaction_count_30d_1d": {
+        "rows": 1000,
+        "match": 1000
+      },
+      "user_transaction_counts__transaction_count_90d_1d": {
+        "rows": 1000,
+        "match": 1000
+      },
+      "user_distinct_merchant_transaction_count_30d__distinct_merchant_transaction_count_30d": {
+        "status": "not generated"
+      },
+      "merchant_fraud_rate__is_fraud_mean_1d_1d": {
+        "rows": 1000,
+        "match": 1000
+      },
+      "merchant_fraud_rate__is_fraud_mean_30d_1d": {
+        "rows": 1000,
+        "match": 1000
+      },
+      "merchant_fraud_rate__is_fraud_mean_90d_1d": {
+        "rows": 1000,
+        "match": 1000
+      },
+      "transaction_amount_is_higher_than_average__transaction_amount_is_higher_than_average": {
+        "rows": 1000,
+        "match": 1000
+      }
+    },
+    "freshness": {
+      "hours_stale_mean": 11.791439166666667,
+      "fraud": {
+        "events": 200,
+        "share_with_unseen_same_day_txns": 0.27,
+        "unseen_same_day_txns_mean": 0.335,
+        "share_1d_value_differs": 0.375
+      },
+      "legit": {
+        "events": 800,
+        "share_with_unseen_same_day_txns": 0.25,
+        "unseen_same_day_txns_mean": 0.33,
+        "share_1d_value_differs": 0.37125
+      }
+    },
+    "leakage": {
+      "events": 50,
+      "values_changed_by_future_txn": 0
+    },
+    "local_ms_per_call_p50": {
+      "user_transaction_amount_metrics": 6.04,
+      "user_transaction_counts": 4.32,
+      "merchant_fraud_rate": 3.75,
+      "transaction_amount_is_higher_than_average": 0.06
+    }
+  }
+}

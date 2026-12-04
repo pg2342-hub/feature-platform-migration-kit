@@ -1,0 +1,518 @@
+{
+  "views": [
+    {
+      "name": "last_transaction_amount",
+      "kind": "batch",
+      "file": "features/batch_features/batch_transaction_features.py",
+      "entities": [
+        "user"
+      ],
+      "aggregation_interval_s": null,
+      "batch_schedule_s": 86400,
+      "ttl_s": 2592000,
+      "features": [
+        "amt"
+      ],
+      "route": "code",
+      "notes": [
+        "Not materialized in Tecton (online and offline both off); likely unused. Confirm before migrating."
+      ],
+      "checks": []
+    },
+    {
+      "name": "merchant_fraud_rate",
+      "kind": "batch",
+      "file": "features/batch_features/merchant_fraud_rate.py",
+      "entities": [
+        "merchant"
+      ],
+      "aggregation_interval_s": 86400,
+      "batch_schedule_s": null,
+      "ttl_s": null,
+      "features": [
+        "is_fraud_mean_1d_1d",
+        "is_fraud_mean_30d_1d",
+        "is_fraud_mean_90d_1d"
+      ],
+      "route": "code",
+      "notes": [],
+      "checks": [
+        "Tecton serves this view in 24h tiles, so a value can be up to a full tile old. The Chalk version computes at request time; the parity run uses a tile-aligned mode first, then measures the freshness gain."
+      ]
+    },
+    {
+      "name": "transaction_user_is_adult",
+      "kind": "batch",
+      "file": "features/batch_features/transaction_user_is_adult.py",
+      "entities": [
+        "user"
+      ],
+      "aggregation_interval_s": null,
+      "batch_schedule_s": 86400,
+      "ttl_s": 8640000,
+      "features": [
+        "user_is_adult"
+      ],
+      "route": "model",
+      "notes": [
+        "Custom transform body; the model translates it and code checks the result.",
+        "Not materialized in Tecton (online and offline both off); likely unused. Confirm before migrating."
+      ],
+      "checks": []
+    },
+    {
+      "name": "user_approx_distinct_merchant_transaction_count_30d",
+      "kind": "batch",
+      "file": "features/batch_features/user_approx_distinct_merchant_transaction_count_30d.py",
+      "entities": [
+        "user"
+      ],
+      "aggregation_interval_s": 86400,
+      "batch_schedule_s": null,
+      "ttl_s": null,
+      "features": [
+        "merchant_approx_count_distinct_30d_1d"
+      ],
+      "route": "person",
+      "notes": [
+        "merchant_approx_count_distinct_30d_1d: Tecton uses an approximate sketch (approx_count_distinct); Chalk can compute it exactly, so values will differ slightly. Decide whether exact is acceptable."
+      ],
+      "checks": [
+        "Tecton serves this view in 24h tiles, so a value can be up to a full tile old. The Chalk version computes at request time; the parity run uses a tile-aligned mode first, then measures the freshness gain."
+      ]
+    },
+    {
+      "name": "user_credit_card_issuer",
+      "kind": "batch",
+      "file": "features/batch_features/user_credit_card_issuer.py",
+      "entities": [
+        "user"
+      ],
+      "aggregation_interval_s": null,
+      "batch_schedule_s": 86400,
+      "ttl_s": 315360000,
+      "features": [
+        "credit_card_issuer"
+      ],
+      "route": "model",
+      "notes": [
+        "Custom transform body; the model translates it and code checks the result.",
+        "Not materialized in Tecton (online and offline both off); likely unused. Confirm before migrating."
+      ],
+      "checks": []
+    },
+    {
+      "name": "user_date_of_birth",
+      "kind": "batch",
+      "file": "features/batch_features/user_date_of_birth.py",
+      "entities": [
+        "user"
+      ],
+      "aggregation_interval_s": null,
+      "batch_schedule_s": 86400,
+      "ttl_s": 315360000,
+      "features": [
+        "user_date_of_birth"
+      ],
+      "route": "model",
+      "notes": [
+        "Custom transform body; the model translates it and code checks the result.",
+        "Not materialized in Tecton (online and offline both off); likely unused. Confirm before migrating."
+      ],
+      "checks": []
+    },
+    {
+      "name": "user_distinct_merchant_transaction_count_30d",
+      "kind": "batch",
+      "file": "features/batch_features/user_distinct_merchant_transaction_count_30d.py",
+      "entities": [
+        "user"
+      ],
+      "aggregation_interval_s": null,
+      "batch_schedule_s": 86400,
+      "ttl_s": 172800,
+      "features": [
+        "distinct_merchant_transaction_count_30d"
+      ],
+      "route": "model",
+      "notes": [
+        "Custom transform body; the model translates it and code checks the result."
+      ],
+      "checks": [
+        "Source uses select_range with incremental backfills: the value is recomputed once per batch run over a 30-day lookback and served until the next run."
+      ]
+    },
+    {
+      "name": "user_home_location",
+      "kind": "batch",
+      "file": "features/batch_features/user_home_location.py",
+      "entities": [
+        "user"
+      ],
+      "aggregation_interval_s": null,
+      "batch_schedule_s": 86400,
+      "ttl_s": 315360000,
+      "features": [
+        "lat",
+        "long"
+      ],
+      "route": "code",
+      "notes": [],
+      "checks": []
+    },
+    {
+      "name": "user_median_transaction_amount_30d",
+      "kind": "batch",
+      "file": "features/batch_features/user_median_transaction_amount_30d.py",
+      "entities": [
+        "user"
+      ],
+      "aggregation_interval_s": 86400,
+      "batch_schedule_s": null,
+      "ttl_s": null,
+      "features": [
+        "amt_approx_percentile_0_5_30d_1d"
+      ],
+      "route": "person",
+      "notes": [
+        "amt_approx_percentile_0_5_30d_1d: Tecton uses an approximate sketch (approx_percentile); Chalk can compute it exactly, so values will differ slightly. Decide whether exact is acceptable.",
+        "Not materialized in Tecton (online and offline both off); likely unused. Confirm before migrating."
+      ],
+      "checks": [
+        "Tecton serves this view in 24h tiles, so a value can be up to a full tile old. The Chalk version computes at request time; the parity run uses a tile-aligned mode first, then measures the freshness gain."
+      ]
+    },
+    {
+      "name": "user_merchant_transaction_count",
+      "kind": "batch",
+      "file": "features/batch_features/user_merchant_transaction_count.py",
+      "entities": [
+        "user",
+        "merchant"
+      ],
+      "aggregation_interval_s": 86400,
+      "batch_schedule_s": null,
+      "ttl_s": null,
+      "features": [
+        "transaction_count_1d_1d",
+        "transaction_count_30d_1d",
+        "transaction_count_90d_1d"
+      ],
+      "route": "code",
+      "notes": [],
+      "checks": [
+        "Tecton serves this view in 24h tiles, so a value can be up to a full tile old. The Chalk version computes at request time; the parity run uses a tile-aligned mode first, then measures the freshness gain."
+      ]
+    },
+    {
+      "name": "user_transaction_sums",
+      "kind": "batch",
+      "file": "features/batch_features/user_time_window_series_aggregation_features.py",
+      "entities": [
+        "user"
+      ],
+      "aggregation_interval_s": 86400,
+      "batch_schedule_s": null,
+      "ttl_s": null,
+      "features": [
+        "value_sum_series_1d"
+      ],
+      "route": "person",
+      "notes": [
+        "value_sum_series_1d: time-window series (TimeWindowSeries(series_start=timedelta(days=-7), window_size=timedelta(days=1))) returns a list per day; map it to a Chalk windowed feature list by hand."
+      ],
+      "checks": [
+        "Tecton serves this view in 24h tiles, so a value can be up to a full tile old. The Chalk version computes at request time; the parity run uses a tile-aligned mode first, then measures the freshness gain."
+      ]
+    },
+    {
+      "name": "user_transaction_aggregates_by_category",
+      "kind": "batch",
+      "file": "features/batch_features/user_transaction_aggregates_by_category.py",
+      "entities": [
+        "user"
+      ],
+      "aggregation_interval_s": 86400,
+      "batch_schedule_s": null,
+      "ttl_s": null,
+      "features": [],
+      "route": "person",
+      "notes": [
+        "Features are built in a loop at import time; list them by hand before converting."
+      ],
+      "checks": []
+    },
+    {
+      "name": "user_transaction_counts",
+      "kind": "batch",
+      "file": "features/batch_features/user_transaction_counts.py",
+      "entities": [
+        "user"
+      ],
+      "aggregation_interval_s": 86400,
+      "batch_schedule_s": null,
+      "ttl_s": null,
+      "features": [
+        "transaction_count_1d_1d",
+        "transaction_count_30d_1d",
+        "transaction_count_90d_1d"
+      ],
+      "route": "code",
+      "notes": [],
+      "checks": [
+        "Tecton serves this view in 24h tiles, so a value can be up to a full tile old. The Chalk version computes at request time; the parity run uses a tile-aligned mode first, then measures the freshness gain."
+      ]
+    },
+    {
+      "name": "user_weekend_transaction_count_30d",
+      "kind": "batch",
+      "file": "features/batch_features/user_weekend_transaction_count_30d.py",
+      "entities": [
+        "user"
+      ],
+      "aggregation_interval_s": 86400,
+      "batch_schedule_s": null,
+      "ttl_s": null,
+      "features": [
+        "is_weekend_count_30d_1d"
+      ],
+      "route": "model",
+      "notes": [
+        "Custom transform body; the model translates it and code checks the result.",
+        "Not materialized in Tecton (online and offline both off); likely unused. Confirm before migrating."
+      ],
+      "checks": [
+        "is_weekend_count_30d_1d: 'count' over the 0/1 column 'is_weekend' counts every transaction, weekend or not. The name suggests 'sum' was meant.",
+        "Tecton serves this view in 24h tiles, so a value can be up to a full tile old. The Chalk version computes at request time; the parity run uses a tile-aligned mode first, then measures the freshness gain."
+      ]
+    },
+    {
+      "name": "complex_data_type_odfv",
+      "kind": "realtime",
+      "file": "features/realtime_features/complex_data_type.py",
+      "entities": [],
+      "aggregation_interval_s": null,
+      "batch_schedule_s": null,
+      "ttl_s": null,
+      "features": [
+        "output_string_map",
+        "output_two_dimensional_array",
+        "output_simple_struct"
+      ],
+      "route": "model",
+      "notes": [
+        "Custom transform body; the model translates it and code checks the result."
+      ],
+      "checks": []
+    },
+    {
+      "name": "transaction_amount_is_high",
+      "kind": "realtime",
+      "file": "features/realtime_features/transaction_amount_is_high.py",
+      "entities": [],
+      "aggregation_interval_s": null,
+      "batch_schedule_s": null,
+      "ttl_s": null,
+      "features": [
+        "transaction_amount_is_high"
+      ],
+      "route": "code",
+      "notes": [],
+      "checks": []
+    },
+    {
+      "name": "transaction_amount_is_higher_than_average",
+      "kind": "realtime",
+      "file": "features/realtime_features/transaction_amount_is_higher_than_average.py",
+      "entities": [],
+      "aggregation_interval_s": null,
+      "batch_schedule_s": null,
+      "ttl_s": null,
+      "features": [
+        "transaction_amount_is_higher_than_average"
+      ],
+      "route": "code",
+      "notes": [],
+      "checks": []
+    },
+    {
+      "name": "transaction_distance_from_home",
+      "kind": "realtime",
+      "file": "features/realtime_features/transaction_distance_from_home.py",
+      "entities": [],
+      "aggregation_interval_s": null,
+      "batch_schedule_s": null,
+      "ttl_s": null,
+      "features": [
+        "dist_km"
+      ],
+      "route": "model",
+      "notes": [
+        "Custom transform body; the model translates it and code checks the result."
+      ],
+      "checks": []
+    },
+    {
+      "name": "user_age",
+      "kind": "realtime",
+      "file": "features/realtime_features/user_age.py",
+      "entities": [],
+      "aggregation_interval_s": null,
+      "batch_schedule_s": null,
+      "ttl_s": null,
+      "features": [
+        "user_age"
+      ],
+      "route": "model",
+      "notes": [
+        "Custom transform body; the model translates it and code checks the result."
+      ],
+      "checks": []
+    },
+    {
+      "name": "user_to_user_distance",
+      "kind": "realtime",
+      "file": "features/realtime_features/user_to_user_distance.py",
+      "entities": [],
+      "aggregation_interval_s": null,
+      "batch_schedule_s": null,
+      "ttl_s": null,
+      "features": [
+        "dist_km"
+      ],
+      "route": "model",
+      "notes": [
+        "Custom transform body; the model translates it and code checks the result."
+      ],
+      "checks": []
+    },
+    {
+      "name": "last_transaction_amount_pyspark",
+      "kind": "stream",
+      "file": "features/stream_features/last_transaction_amount_pyspark.py",
+      "entities": [
+        "user"
+      ],
+      "aggregation_interval_s": null,
+      "batch_schedule_s": 86400,
+      "ttl_s": 2592000,
+      "features": [
+        "amt"
+      ],
+      "route": "code",
+      "notes": [],
+      "checks": []
+    },
+    {
+      "name": "last_transaction_amount_sql",
+      "kind": "stream",
+      "file": "features/stream_features/last_transaction_amount_sql.py",
+      "entities": [
+        "user"
+      ],
+      "aggregation_interval_s": null,
+      "batch_schedule_s": 86400,
+      "ttl_s": 2592000,
+      "features": [
+        "amt"
+      ],
+      "route": "code",
+      "notes": [],
+      "checks": []
+    },
+    {
+      "name": "user_continuous_transaction_count",
+      "kind": "stream",
+      "file": "features/stream_features/user_continuous_transaction_count.py",
+      "entities": [
+        "user"
+      ],
+      "aggregation_interval_s": null,
+      "batch_schedule_s": null,
+      "ttl_s": null,
+      "features": [
+        "transaction_count_1m_continuous",
+        "transaction_count_30m_continuous",
+        "transaction_count_1h_continuous"
+      ],
+      "route": "code",
+      "notes": [],
+      "checks": []
+    },
+    {
+      "name": "user_recent_transactions",
+      "kind": "stream",
+      "file": "features/stream_features/user_recent_transactions.py",
+      "entities": [
+        "user"
+      ],
+      "aggregation_interval_s": null,
+      "batch_schedule_s": 86400,
+      "ttl_s": null,
+      "features": [
+        "amt_last_distinct_10_1h_continuous"
+      ],
+      "route": "model",
+      "notes": [
+        "Custom transform body; the model translates it and code checks the result.",
+        "Not materialized in Tecton (online and offline both off); likely unused. Confirm before migrating."
+      ],
+      "checks": []
+    },
+    {
+      "name": "user_transaction_aggregation_features",
+      "kind": "stream",
+      "file": "features/stream_features/user_transaction_aggregation_features.py",
+      "entities": [
+        "user"
+      ],
+      "aggregation_interval_s": null,
+      "batch_schedule_s": 86400,
+      "ttl_s": null,
+      "features": [
+        "amt_sum_1h_continuous",
+        "amt_mean_1h_continuous",
+        "amt_count_1h_continuous",
+        "amt_min_1h_continuous",
+        "amt_max_1h_continuous",
+        "amt_stddev_pop_1h_continuous",
+        "amt_stddev_samp_1h_continuous",
+        "amt_var_pop_1h_continuous",
+        "amt_var_samp_1h_continuous",
+        "amt_approx_percentile_0_5_100_1h_continuous",
+        "amt_first_2_1h_continuous",
+        "amt_last_1h_continuous",
+        "amt_last_2_1h_continuous",
+        "merchant_first_distinct_2_1h_continuous",
+        "merchant_last_distinct_2_1h_continuous"
+      ],
+      "route": "person",
+      "notes": [
+        "amt_approx_percentile_0_5_100_1h_continuous: Tecton uses an approximate sketch (approx_percentile); Chalk can compute it exactly, so values will differ slightly. Decide whether exact is acceptable."
+      ],
+      "checks": []
+    },
+    {
+      "name": "user_transaction_amount_metrics",
+      "kind": "stream",
+      "file": "features/stream_features/user_transaction_amount_metrics.py",
+      "entities": [
+        "user"
+      ],
+      "aggregation_interval_s": null,
+      "batch_schedule_s": 86400,
+      "ttl_s": null,
+      "features": [
+        "amt_sum_1h_continuous",
+        "amt_sum_1d_continuous",
+        "amt_sum_3d_continuous",
+        "amt_mean_1h_continuous",
+        "amt_mean_1d_continuous",
+        "amt_mean_3d_continuous"
+      ],
+      "route": "code",
+      "notes": [],
+      "checks": []
+    }
+  ]
+}

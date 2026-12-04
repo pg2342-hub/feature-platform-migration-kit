@@ -1,0 +1,150 @@
+{
+  "data": {
+    "transactions": 33809,
+    "users": 46,
+    "merchants": 693,
+    "first": "2021-01-01 05:03:00+00:00",
+    "last": "2024-12-31 00:59:00+00:00",
+    "scored_events": 1000,
+    "fraud_events": 200
+  },
+  "tecton_compat": {
+    "user_transaction_amount_metrics__amt_sum_1h_continuous": {
+      "rows": 1000,
+      "match": 1000
+    },
+    "user_transaction_amount_metrics__amt_sum_1d_continuous": {
+      "rows": 1000,
+      "match": 1000
+    },
+    "user_transaction_amount_metrics__amt_sum_3d_continuous": {
+      "rows": 1000,
+      "match": 1000
+    },
+    "user_transaction_amount_metrics__amt_mean_1h_continuous": {
+      "rows": 1000,
+      "match": 1000
+    },
+    "user_transaction_amount_metrics__amt_mean_1d_continuous": {
+      "rows": 1000,
+      "match": 1000
+    },
+    "user_transaction_amount_metrics__amt_mean_3d_continuous": {
+      "rows": 1000,
+      "match": 1000
+    },
+    "user_transaction_counts__transaction_count_1d_1d": {
+      "rows": 1000,
+      "match": 1000
+    },
+    "user_transaction_counts__transaction_count_30d_1d": {
+      "rows": 1000,
+      "match": 1000
+    },
+    "user_transaction_counts__transaction_count_90d_1d": {
+      "rows": 1000,
+      "match": 1000
+    },
+    "user_distinct_merchant_transaction_count_30d__distinct_merchant_transaction_count_30d": {
+      "status": "not generated"
+    },
+    "merchant_fraud_rate__is_fraud_mean_1d_1d": {
+      "rows": 1000,
+      "match": 1000
+    },
+    "merchant_fraud_rate__is_fraud_mean_30d_1d": {
+      "rows": 1000,
+      "match": 1000
+    },
+    "merchant_fraud_rate__is_fraud_mean_90d_1d": {
+      "rows": 1000,
+      "match": 1000
+    },
+    "transaction_amount_is_higher_than_average__transaction_amount_is_higher_than_average": {
+      "rows": 1000,
+      "match": 1000
+    }
+  },
+  "fresh": {
+    "user_transaction_amount_metrics__amt_sum_1h_continuous": {
+      "rows": 1000,
+      "match": 1000
+    },
+    "user_transaction_amount_metrics__amt_sum_1d_continuous": {
+      "rows": 1000,
+      "match": 1000
+    },
+    "user_transaction_amount_metrics__amt_sum_3d_continuous": {
+      "rows": 1000,
+      "match": 1000
+    },
+    "user_transaction_amount_metrics__amt_mean_1h_continuous": {
+      "rows": 1000,
+      "match": 1000
+    },
+    "user_transaction_amount_metrics__amt_mean_1d_continuous": {
+      "rows": 1000,
+      "match": 1000
+    },
+    "user_transaction_amount_metrics__amt_mean_3d_continuous": {
+      "rows": 1000,
+      "match": 1000
+    },
+    "user_transaction_counts__transaction_count_1d_1d": {
+      "rows": 1000,
+      "match": 1000
+    },
+    "user_transaction_counts__transaction_count_30d_1d": {
+      "rows": 1000,
+      "match": 1000
+    },
+    "user_transaction_counts__transaction_count_90d_1d": {
+      "rows": 1000,
+      "match": 1000
+    },
+    "user_distinct_merchant_transaction_count_30d__distinct_merchant_transaction_count_30d": {
+      "status": "not generated"
+    },
+    "merchant_fraud_rate__is_fraud_mean_1d_1d": {
+      "rows": 1000,
+      "match": 1000
+    },
+    "merchant_fraud_rate__is_fraud_mean_30d_1d": {
+      "rows": 1000,
+      "match": 1000
+    },
+    "merchant_fraud_rate__is_fraud_mean_90d_1d": {
+      "rows": 1000,
+      "match": 1000
+    },
+    "transaction_amount_is_higher_than_average__transaction_amount_is_higher_than_average": {
+      "rows": 1000,
+      "match": 1000
+    }
+  },
+  "freshness": {
+    "hours_stale_mean": 11.791439166666667,
+    "fraud": {
+      "events": 200,
+      "share_with_unseen_same_day_txns": 0.27,
+      "unseen_same_day_txns_mean": 0.335,
+      "share_1d_value_differs": 0.375
+    },
+    "legit": {
+      "events": 800,
+      "share_with_unseen_same_day_txns": 0.25,
+      "unseen_same_day_txns_mean": 0.33,
+      "share_1d_value_differs": 0.37125
+    }
+  },
+  "leakage": {
+    "events": 50,
+    "values_changed_by_future_txn": 0
+  },
+  "local_ms_per_call_p50": {
+    "user_transaction_amount_metrics": 6.04,
+    "user_transaction_counts": 4.32,
+    "merchant_fraud_rate": 3.75,
+    "transaction_amount_is_higher_than_average": 0.06
+  }
+}
