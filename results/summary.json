@@ -977,30 +977,70 @@
   ],
   "model_cost_usd": 0.63,
   "definition_checks": {
+    "last_transaction_amount": [
+      "feature_start_time=datetime(2022, 5, 1): Tecton serves nothing from before it, while a Chalk resolver reads all history. Decide the backfill start with the customer; the parity run only scores events whose windows start after it."
+    ],
     "merchant_fraud_rate": [
-      "Tecton serves this view in 24h tiles, so a value can be up to a full tile old. The Chalk version computes at request time; the parity run uses a tile-aligned mode first, then measures the freshness gain."
+      "Tecton serves this view in 24h tiles, so a value can be up to a full tile old. The Chalk version computes at request time; the parity run uses a tile-aligned mode first, then measures the freshness gain.",
+      "feature_start_time=datetime(2022, 5, 1): Tecton serves nothing from before it, while a Chalk resolver reads all history. Decide the backfill start with the customer; the parity run only scores events whose windows start after it."
+    ],
+    "transaction_user_is_adult": [
+      "feature_start_time=datetime(2022, 5, 1): Tecton serves nothing from before it, while a Chalk resolver reads all history. Decide the backfill start with the customer; the parity run only scores events whose windows start after it."
     ],
     "user_approx_distinct_merchant_transaction_count_30d": [
-      "Tecton serves this view in 24h tiles, so a value can be up to a full tile old. The Chalk version computes at request time; the parity run uses a tile-aligned mode first, then measures the freshness gain."
+      "Tecton serves this view in 24h tiles, so a value can be up to a full tile old. The Chalk version computes at request time; the parity run uses a tile-aligned mode first, then measures the freshness gain.",
+      "feature_start_time=datetime(2022, 4, 1): Tecton serves nothing from before it, while a Chalk resolver reads all history. Decide the backfill start with the customer; the parity run only scores events whose windows start after it."
+    ],
+    "user_credit_card_issuer": [
+      "feature_start_time=datetime(2017, 1, 1): Tecton serves nothing from before it, while a Chalk resolver reads all history. Decide the backfill start with the customer; the parity run only scores events whose windows start after it."
+    ],
+    "user_date_of_birth": [
+      "feature_start_time=datetime(2017, 1, 1): Tecton serves nothing from before it, while a Chalk resolver reads all history. Decide the backfill start with the customer; the parity run only scores events whose windows start after it."
     ],
     "user_distinct_merchant_transaction_count_30d": [
-      "Source uses select_range with incremental backfills: the value is recomputed once per batch run over a 30-day lookback and served until the next run."
+      "Source uses select_range with incremental backfills: the value is recomputed once per batch run over a 30-day lookback and served until the next run.",
+      "feature_start_time=datetime(2022, 4, 1): Tecton serves nothing from before it, while a Chalk resolver reads all history. Decide the backfill start with the customer; the parity run only scores events whose windows start after it."
+    ],
+    "user_home_location": [
+      "feature_start_time=datetime(2017, 1, 1): Tecton serves nothing from before it, while a Chalk resolver reads all history. Decide the backfill start with the customer; the parity run only scores events whose windows start after it."
     ],
     "user_median_transaction_amount_30d": [
-      "Tecton serves this view in 24h tiles, so a value can be up to a full tile old. The Chalk version computes at request time; the parity run uses a tile-aligned mode first, then measures the freshness gain."
+      "Tecton serves this view in 24h tiles, so a value can be up to a full tile old. The Chalk version computes at request time; the parity run uses a tile-aligned mode first, then measures the freshness gain.",
+      "feature_start_time=datetime(2022, 5, 1): Tecton serves nothing from before it, while a Chalk resolver reads all history. Decide the backfill start with the customer; the parity run only scores events whose windows start after it."
     ],
     "user_merchant_transaction_count": [
-      "Tecton serves this view in 24h tiles, so a value can be up to a full tile old. The Chalk version computes at request time; the parity run uses a tile-aligned mode first, then measures the freshness gain."
+      "Tecton serves this view in 24h tiles, so a value can be up to a full tile old. The Chalk version computes at request time; the parity run uses a tile-aligned mode first, then measures the freshness gain.",
+      "feature_start_time=datetime(2022, 5, 1): Tecton serves nothing from before it, while a Chalk resolver reads all history. Decide the backfill start with the customer; the parity run only scores events whose windows start after it."
     ],
     "user_transaction_sums": [
       "Tecton serves this view in 24h tiles, so a value can be up to a full tile old. The Chalk version computes at request time; the parity run uses a tile-aligned mode first, then measures the freshness gain."
     ],
     "user_transaction_counts": [
-      "Tecton serves this view in 24h tiles, so a value can be up to a full tile old. The Chalk version computes at request time; the parity run uses a tile-aligned mode first, then measures the freshness gain."
+      "Tecton serves this view in 24h tiles, so a value can be up to a full tile old. The Chalk version computes at request time; the parity run uses a tile-aligned mode first, then measures the freshness gain.",
+      "feature_start_time=datetime(2022, 5, 1): Tecton serves nothing from before it, while a Chalk resolver reads all history. Decide the backfill start with the customer; the parity run only scores events whose windows start after it."
     ],
     "user_weekend_transaction_count_30d": [
       "is_weekend_count_30d_1d: 'count' over the 0/1 column 'is_weekend' counts every transaction, weekend or not. The name suggests 'sum' was meant.",
-      "Tecton serves this view in 24h tiles, so a value can be up to a full tile old. The Chalk version computes at request time; the parity run uses a tile-aligned mode first, then measures the freshness gain."
+      "Tecton serves this view in 24h tiles, so a value can be up to a full tile old. The Chalk version computes at request time; the parity run uses a tile-aligned mode first, then measures the freshness gain.",
+      "feature_start_time=datetime(2022, 5, 1): Tecton serves nothing from before it, while a Chalk resolver reads all history. Decide the backfill start with the customer; the parity run only scores events whose windows start after it."
+    ],
+    "last_transaction_amount_pyspark": [
+      "feature_start_time=datetime(2022, 5, 1): Tecton serves nothing from before it, while a Chalk resolver reads all history. Decide the backfill start with the customer; the parity run only scores events whose windows start after it."
+    ],
+    "last_transaction_amount_sql": [
+      "feature_start_time=datetime(2022, 5, 1): Tecton serves nothing from before it, while a Chalk resolver reads all history. Decide the backfill start with the customer; the parity run only scores events whose windows start after it."
+    ],
+    "user_continuous_transaction_count": [
+      "feature_start_time=datetime(2022, 5, 1): Tecton serves nothing from before it, while a Chalk resolver reads all history. Decide the backfill start with the customer; the parity run only scores events whose windows start after it."
+    ],
+    "user_recent_transactions": [
+      "feature_start_time=datetime(2022, 5, 1): Tecton serves nothing from before it, while a Chalk resolver reads all history. Decide the backfill start with the customer; the parity run only scores events whose windows start after it."
+    ],
+    "user_transaction_aggregation_features": [
+      "feature_start_time=datetime(2022, 5, 1): Tecton serves nothing from before it, while a Chalk resolver reads all history. Decide the backfill start with the customer; the parity run only scores events whose windows start after it."
+    ],
+    "user_transaction_amount_metrics": [
+      "feature_start_time=datetime(2022, 5, 1): Tecton serves nothing from before it, while a Chalk resolver reads all history. Decide the backfill start with the customer; the parity run only scores events whose windows start after it."
     ]
   },
   "parity": {
@@ -1052,7 +1092,7 @@
       },
       "user_distinct_merchant_transaction_count_30d__distinct_merchant_transaction_count_30d": {
         "rows": 1000,
-        "match": 730
+        "match": 1000
       },
       "merchant_fraud_rate__is_fraud_mean_1d_1d": {
         "rows": 1000,
@@ -1110,7 +1150,7 @@
       },
       "user_distinct_merchant_transaction_count_30d__distinct_merchant_transaction_count_30d": {
         "rows": 1000,
-        "match": 730
+        "match": 1000
       },
       "merchant_fraud_rate__is_fraud_mean_1d_1d": {
         "rows": 1000,
@@ -1130,18 +1170,18 @@
       }
     },
     "freshness": {
-      "hours_stale_mean": 11.791439166666667,
+      "hours_stale_mean": 12.138547222222222,
       "fraud": {
         "events": 200,
-        "share_with_unseen_same_day_txns": 0.27,
-        "unseen_same_day_txns_mean": 0.335,
-        "share_1d_value_differs": 0.375
+        "share_with_unseen_same_day_txns": 0.295,
+        "unseen_same_day_txns_mean": 0.435,
+        "share_1d_value_differs": 0.43
       },
       "legit": {
         "events": 800,
-        "share_with_unseen_same_day_txns": 0.25,
-        "unseen_same_day_txns_mean": 0.33,
-        "share_1d_value_differs": 0.37125
+        "share_with_unseen_same_day_txns": 0.2875,
+        "unseen_same_day_txns_mean": 0.36125,
+        "share_1d_value_differs": 0.36375
       }
     },
     "leakage": {
@@ -1149,11 +1189,11 @@
       "values_changed_by_future_txn": 0
     },
     "local_ms_per_call_p50": {
-      "user_transaction_amount_metrics": 5.23,
-      "user_transaction_counts": 3.78,
-      "user_distinct_merchant_transaction_count_30d": 2.34,
-      "merchant_fraud_rate": 3.04,
-      "transaction_amount_is_higher_than_average": 0.06
+      "user_transaction_amount_metrics": 3.46,
+      "user_transaction_counts": 2.53,
+      "user_distinct_merchant_transaction_count_30d": 1.69,
+      "merchant_fraud_rate": 2.18,
+      "transaction_amount_is_higher_than_average": 0.04
     }
   }
 }
