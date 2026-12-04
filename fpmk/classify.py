@@ -53,4 +53,9 @@ def classify(view: dict) -> dict:
                       "batch run over a 30-day lookback and served until the next run.")
     if view["online"] is False and view["offline"] is False:
         notes.append("Not materialized in Tecton (online and offline both off); likely unused. Confirm before migrating.")
+    fst = (view.get("options") or {}).get("feature_start_time")
+    if fst:
+        checks.append(f"feature_start_time={fst}: Tecton serves nothing from before it, while a Chalk resolver reads "
+                      "all history. Decide the backfill start with the customer; the parity run only scores events "
+                      "whose windows start after it.")
     return {"route": route, "notes": notes, "checks": checks}

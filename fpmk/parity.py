@@ -31,10 +31,15 @@ def load_transactions(path: Path) -> pd.DataFrame:
     return df.sort_values("timestamp").reset_index(drop=True)
 
 
+FEATURE_START = pd.Timestamp("2022-05-01", tz="UTC")
+
+
 def sample_events(tx: pd.DataFrame, n: int, seed: int = 7, days: int = 30) -> pd.DataFrame:
     """Score n real transactions from the last `days` days (each scored at its own timestamp)."""
-    # events need 90 days of history behind them (the longest window); prefer the last `days` days
-    eligible = tx[tx["timestamp"] >= tx["timestamp"].min() + pd.Timedelta(days=90)]
+    # events need 90 days of history behind them (the longest window), and that history must lie after
+    # the views' feature_start_time (2022-05-01): Tecton has no materialized values before it (A5)
+    start = max(tx["timestamp"].min(), FEATURE_START)
+    eligible = tx[tx["timestamp"] >= start + pd.Timedelta(days=90)]
     recent = eligible[eligible["timestamp"] >= tx["timestamp"].max() - pd.Timedelta(days=days)]
     if len(recent) < n:
         recent = eligible

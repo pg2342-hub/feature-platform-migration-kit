@@ -34,12 +34,13 @@ python scripts/build_demo.py
 
 ## Reference assumptions
 
-The SQL reference states Tecton's behaviour as four settings. Each is something to confirm against the customer's own Tecton output in the first days of shadow mode:
+The SQL reference states Tecton's behaviour as five settings. Each is something to confirm against the customer's own Tecton output in the first days of shadow mode:
 
 1. A value requested at time t uses events with timestamp < t (the scored event is not counted).
 2. Continuous windows cover [t - W, t).
 3. Tiled windows (`aggregation_interval` I) cover [floor(t, I) - W, floor(t, I)).
 4. A daily batch view materialised for day D is visible from D+1d - 1us.
+5. Nothing is served from before a view's `feature_start_time`, so parity only scores events whose 90-day history starts after 2022-05-01. A batch view emits no row for a user with no events in its window, so it serves null, not 0.
 
 ## Layout
 

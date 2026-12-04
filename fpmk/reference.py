@@ -69,8 +69,11 @@ def compute(transactions: pd.DataFrame, events: pd.DataFrame, compat: bool = Tru
             GROUP BY e.event_id"""
         r = con.execute(q).df().rename(columns={"v": col})
         out = out.merge(r, on="event_id", how="left")
-        if fn in ("count", "count_distinct"):
+        if fn == "count":
             out[col] = out[col].fillna(0).astype(int)
+        elif fn == "count_distinct":
+            # a batch view emits no row for a user with no transactions in the window, so Tecton serves null
+            out[col] = out[col].where(out[col].fillna(0) > 0).astype("Int64")
     mean = out["user_transaction_amount_metrics__amt_mean_1d_continuous"]
     amt = events.set_index("event_id").loc[out["event_id"], "amt"].to_numpy()
     out["transaction_amount_is_higher_than_average__transaction_amount_is_higher_than_average"] = amt > mean.fillna(0.0).to_numpy()
