@@ -76,8 +76,8 @@
             "first_error": null
           },
           "flags": [
-            "Tecton declares this view with online=False and offline=False, so it",
-            "\"adult\" is age_in_days > 18*365. That ignores leap days, so a user"
+            "Tecton declares this view with online=False and offline=False, so it is never materialized or served there. This resolver reproduces what the view would serve if it were materialized.",
+            "\"adult\" is age_in_days > 18*365. That ignores leap days, so a user counts as adult about 4-5 days before their 18th birthday. Tecton's behaviour is kept as written."
           ],
           "passed": true
         },
@@ -136,7 +136,7 @@
             "first_error": null
           },
           "flags": [
-            "Tecton declares online=False and offline=False, so this view is never"
+            "Tecton declares online=False and offline=False, so this view is never materialized or served online there. It is translated here as if it were served."
           ],
           "passed": true
         },
@@ -212,7 +212,7 @@
             "first_error": null
           },
           "flags": [
-            "Because ttl=2d is longer than batch_schedule=1d, a user with no"
+            "Because ttl=2d is longer than batch_schedule=1d, a user with no transactions in the latest 30-day window still gets yesterday's (stale, non-zero) count for one more day instead of null/0. This is kept as-is to match Tecton's behaviour."
           ],
           "passed": true
         },
@@ -230,7 +230,7 @@
             "first_error": null
           },
           "flags": [
-            "Tecton's 'count' counts non-null values of is_weekend. is_weekend is 0 or 1"
+            "Tecton's 'count' counts non-null values of is_weekend. is_weekend is 0 or 1 and never null, so this counts ALL transactions in the window, not just weekend ones. The description says \"how many weekend transactions\", which suggests 'sum' was intended. Tecton's behaviour (count) is kept here."
           ],
           "passed": true
         },
@@ -276,7 +276,7 @@
             "first_error": "NameError: name 'math' is not defined"
           },
           "flags": [
-            "Tecton passes a missing home location or request coordinate straight to"
+            "Tecton passes a missing home location or request coordinate straight to haversine(), so the view raises in that case. Here it returns None, since the field is nullable Float64."
           ],
           "passed": false
         },
@@ -305,7 +305,7 @@
             "first_error": null
           },
           "flags": [
-            "Tecton calls .replace(tzinfo=None), which drops any UTC offset"
+            "Tecton calls .replace(tzinfo=None), which drops any UTC offset without converting to UTC. A request timestamp with a non-UTC offset is read as local wall-clock time. This keeps Tecton's behaviour."
           ],
           "passed": true
         },
@@ -334,7 +334,7 @@
             "first_error": null
           },
           "flags": [
-            "Tecton gives no defined result when either user has no home"
+            "Tecton gives no defined result when either user has no home location. Its haversine() call on None raises an error at request time. Here we return None instead of failing the whole request. Confirm downstream consumers can handle a null dist_km."
           ],
           "passed": true
         },
@@ -352,7 +352,7 @@
             "first_error": null
           },
           "flags": [
-            "Tecton declares this view with online=False and offline=False, so it is"
+            "Tecton declares this view with online=False and offline=False, so it is never materialized or served. It is ported here as defined, but Tecton itself does not serve this feature."
           ],
           "passed": true
         }
@@ -375,8 +375,8 @@
             "first_error": null
           },
           "flags": [
-            "Tecton declares this view with online=False and offline=False, so it is",
-            "18*365 days is about 4-5 days short of 18 calendar years because of leap"
+            "Tecton declares this view with online=False and offline=False, so it is never materialized or served. This resolver serves it online anyway, using the semantics it would have if it were materialized.",
+            "18*365 days is about 4-5 days short of 18 calendar years because of leap days. Users up to ~5 days before their 18th birthday are therefore flagged as adults. This keeps Tecton's exact rule."
           ],
           "passed": true
         },
@@ -435,7 +435,7 @@
             "first_error": null
           },
           "flags": [
-            "Tecton declares this view with online=False and offline=False, so it"
+            "Tecton declares this view with online=False and offline=False, so it is never materialized or served from a store. Here it is computed on demand, using the batch-run timing it would have if materialization were enabled."
           ],
           "passed": true
         },
@@ -464,7 +464,7 @@
             "first_error": null
           },
           "flags": [
-            "Tecton declares this view with online=False and offline=False, so it is never"
+            "Tecton declares this view with online=False and offline=False, so it is never materialized or served by Tecton. This resolver follows the materialized batch semantics it would have if it were enabled. Confirm the view is meant to be served at all."
           ],
           "passed": true
         },
@@ -529,7 +529,7 @@
             "first_error": null
           },
           "flags": [
-            "Tecton uses function='count' on is_weekend. That counts non-null"
+            "Tecton uses function='count' on is_weekend. That counts non-null values, and is_weekend is always 0 or 1, never null. So the feature returns ALL transactions in the last 30 days, not only weekend ones. The description (\"How many weekend transactions...\") suggests 'sum' was intended. This keeps Tecton's count behaviour."
           ],
           "passed": true
         },
@@ -553,7 +553,7 @@
             "first_error": "TypeError: Could not get type hints of feature class 'transaction' from filename /home/runner/work/feature-platform-migration-kit/feature-platform-migration-kit/generated/_check_complex_data_type_odfv.py: name 'ComplexDataTypeSimpleStruct' is not defined"
           },
           "flags": [
-            "Tecton raises an error if a request field is None. We do the same."
+            "Tecton raises an error if a request field is None. We do the same. dict(None), iterating None and subscripting None all raise TypeError."
           ],
           "passed": false
         },
@@ -582,7 +582,7 @@
             "first_error": null
           },
           "flags": [
-            "Tecton passes None straight into haversine(). Its python mode would"
+            "Tecton passes None straight into haversine(). Its python mode would raise TypeError when user_home_location has no row for this user (the feature-view lookup yields None) or a request coordinate is null. Here we return None instead of failing the whole request."
           ],
           "passed": true
         },
@@ -611,7 +611,7 @@
             "first_error": null
           },
           "flags": [
-            "Tecton raises an error if the date of birth is missing."
+            "Tecton raises an error if the date of birth is missing. This version returns None instead of failing the request."
           ],
           "passed": true
         },
@@ -640,8 +640,8 @@
             "first_error": null
           },
           "flags": [
-            "Tecton reads the recipient side from the batch view user_home_location,",
-            "Tecton's python UDF passes None for a missing location, and"
+            "Tecton reads the recipient side from the batch view user_home_location, keyed by recipient_id. That view only passes through users.lat/long. The vocabulary exposes the recipient only as users-table columns (Transaction.recipient_users__*), so those are used here. Tecton serves the batch view's last materialized values instead. A recipient who signed up after the last batch run would have null lat/long in Tecton. Here that recipient would get a distance.",
+            "Tecton's python UDF passes None for a missing location, and haversine() then raises on None. Here a missing coordinate returns None instead of failing the request."
           ],
           "passed": true
         },
@@ -659,8 +659,8 @@
             "first_error": null
           },
           "flags": [
-            "the description says \"Most recent 10 transaction amounts\", but last_distinct",
-            "the Tecton view sets online=False and offline=False, so Tecton never serves it."
+            "the description says \"Most recent 10 transaction amounts\", but last_distinct de-duplicates. Repeated amounts collapse to one entry. Tecton's behaviour is kept; use last(10) if every amount was meant to appear.",
+            "the Tecton view sets online=False and offline=False, so Tecton never serves it. It is kept here for parity only."
           ],
           "passed": true
         }
@@ -683,8 +683,8 @@
             "first_error": null
           },
           "flags": [
-            "Tecton declares this view with online=False and offline=False, so it is never",
-            "\"adult\" is measured as age in days > 18*365. That ignores leap days, so a user"
+            "Tecton declares this view with online=False and offline=False, so it is never materialized or served there. This resolver keeps the computation as defined.",
+            "\"adult\" is measured as age in days > 18*365. That ignores leap days, so a user becomes \"adult\" about 4-5 days before their 18th birthday. Kept as Tecton defines it."
           ],
           "passed": true
         },
@@ -743,8 +743,8 @@
             "first_error": null
           },
           "flags": [
-            "Tecton declares online=False and offline=False, so this view is never",
-            "users who signed up before 2017-01-01 therefore never get a value,"
+            "Tecton declares online=False and offline=False, so this view is never materialized or served there. We still compute it with batch/ttl semantics.",
+            "users who signed up before 2017-01-01 therefore never get a value, even though the 10-year ttl suggests older signups were meant to be included."
           ],
           "passed": true
         },
@@ -773,7 +773,7 @@
             "first_error": null
           },
           "flags": [
-            "Tecton declares this view online=False, offline=False, so Tecton never"
+            "Tecton declares this view online=False, offline=False, so Tecton never materializes or serves it. Other views (e.g. user_age) depend on it, so it is served here as if it were materialized. Confirm this is intended."
           ],
           "passed": true
         },
@@ -822,8 +822,8 @@
             "first_error": null
           },
           "flags": [
-            "The description says \"how many transactions the user has made to",
-            "Because of the 2d ttl plus Tecton's \"no row emitted\" behaviour, a"
+            "The description says \"how many transactions the user has made to distinct merchants\", but the code returns nunique(merchant), which is the number of distinct merchants, not a transaction count. This keeps Tecton's nunique.",
+            "Because of the 2d ttl plus Tecton's \"no row emitted\" behaviour, a user whose 30d window just became empty is served the previous day's stale count, not 0. After that they get null, not 0. This keeps Tecton's behaviour."
           ],
           "passed": true
         },
@@ -841,7 +841,7 @@
             "first_error": null
           },
           "flags": [
-            "Tecton uses function='count' on 'is_weekend'. That counts non-null values,"
+            "Tecton uses function='count' on 'is_weekend'. That counts non-null values, and is_weekend is always 0 or 1, never null. So this returns the total number of transactions in the 30d window, not the number of weekend transactions. The description implies function='sum' was intended. Tecton's behaviour is kept here."
           ],
           "passed": true
         },
@@ -892,7 +892,7 @@
             "first_error": null
           },
           "flags": [
-            "Tecton's haversine() raises if any coordinate is None (for example,"
+            "Tecton's haversine() raises if any coordinate is None (for example, when the user has no home location yet), so the request fails. Here we return None instead. Confirm that downstream consumers can handle a null."
           ],
           "passed": true
         },
@@ -921,7 +921,7 @@
             "first_error": null
           },
           "flags": [
-            "Tecton calls datetime.fromisoformat(None) when the user has no"
+            "Tecton calls datetime.fromisoformat(None) when the user has no user_date_of_birth row, which raises and fails the request. Here a missing input gives a null feature instead. Every other case matches Tecton."
           ],
           "passed": true
         },
@@ -950,7 +950,7 @@
             "first_error": null
           },
           "flags": [
-            "Tecton calls haversine() directly. If either user has no home"
+            "Tecton calls haversine() directly. If either user has no home location row, it gets None and raises TypeError, so the request fails. Here we return None instead of failing the whole query."
           ],
           "passed": true
         },
@@ -968,7 +968,7 @@
             "first_error": null
           },
           "flags": [
-            "Tecton declares this view with online=False and offline=False, so Tecton never"
+            "Tecton declares this view with online=False and offline=False, so Tecton never materializes or serves it. This resolver computes it on demand. Also, amt is a float cast to str, so distinctness compares the string form (e.g. '12.5'), not the number."
           ],
           "passed": true
         }
@@ -1189,11 +1189,11 @@
       "values_changed_by_future_txn": 0
     },
     "local_ms_per_call_p50": {
-      "user_transaction_amount_metrics": 3.46,
-      "user_transaction_counts": 2.53,
-      "user_distinct_merchant_transaction_count_30d": 1.69,
-      "merchant_fraud_rate": 2.18,
-      "transaction_amount_is_higher_than_average": 0.04
+      "user_transaction_amount_metrics": 6.67,
+      "user_transaction_counts": 4.62,
+      "user_distinct_merchant_transaction_count_30d": 2.86,
+      "merchant_fraud_rate": 4.0,
+      "transaction_amount_is_higher_than_average": 0.06
     }
   }
 }
