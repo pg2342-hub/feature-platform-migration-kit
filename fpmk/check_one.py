@@ -26,10 +26,11 @@ def smoke(mod, view: str, users, tx) -> dict:
         ut = tx[tx["user_id"] == u.user_id]
         last = ut.iloc[-1] if len(ut) else None
         vals = {f"users__{c}": getattr(u, c) for c in users.columns}
-        vals.update({f"recipient_users__{c}": getattr(u, c) for c in users.columns})
+        other = users[users["user_id"] != u.user_id].iloc[0]  # the recipient is a different user
+        vals.update({f"recipient_users__{c}": other[c] for c in users.columns})
         vals.update({"user_home_location__lat": u.lat, "user_home_location__long": u.long,
-                     "recipient_user_home_location__lat": users.iloc[0].lat,
-                     "recipient_user_home_location__long": users.iloc[0].long})
+                     "recipient_user_home_location__lat": other["lat"],
+                     "recipient_user_home_location__long": other["long"]})
         vals["user_date_of_birth__user_date_of_birth"] = str(pd.Timestamp(u.dob).date())
         if last is not None:
             vals.update({"request_timestamp": last["timestamp"].isoformat(), "request_lat": last["merch_lat"],
@@ -41,7 +42,26 @@ def smoke(mod, view: str, users, tx) -> dict:
             ok += 1
         except Exception as e:
             errors.append(f"{type(e).__name__}: {e}")
-    return {"calls": 20, "ok": ok, "first_error": errors[0] if errors else None}
+    calls = 20
+    if len(users):
+        calls += 1
+        u = users.iloc[0]
+        ut = tx[tx["user_id"] == u.user_id]
+        vals = {k: None for k in checks.DEFAULTS if not k.startswith("request_string") and
+                not k.startswith("request_two") and not k.startswith("request_simple")}
+        vals.update({f"users__{c}": None for c in users.columns if c != "user_id"})
+        vals.update({f"recipient_users__{c}": None for c in users.columns if c != "user_id"})
+        vals.update({"user_home_location__lat": None, "user_home_location__long": None,
+                     "recipient_user_home_location__lat": None, "recipient_user_home_location__long": None,
+                     "user_date_of_birth__user_date_of_birth": None, "users__cc_num": float("nan")})
+        try:
+            args = [checks._arg_value(a, k, {**checks.DEFAULTS, **vals, "ts": ut["timestamp"].iloc[-1].to_pydatetime()},
+                                      ut, parity._chalk_frame) for k, a in ann.items()]
+            res(*args)
+            ok += 1
+        except Exception as e:
+            errors.append(f"missing-value call: {type(e).__name__}: {e}")
+    return {"calls": calls, "ok": ok, "first_error": errors[0] if errors else None}
 
 
 

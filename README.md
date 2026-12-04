@@ -42,6 +42,13 @@ The SQL reference states Tecton's behaviour as five settings. Each is something 
 4. A daily batch view materialised for day D is visible from D+1d - 1us.
 5. Nothing is served from before a view's `feature_start_time`, so parity only scores events whose 90-day history starts after 2022-05-01. A batch view emits no row for a user with no events in its window, so it serves null, not 0.
 
+## Limits
+
+- The reference encodes the assumptions above, so a match shows the generated Chalk code follows them. Shadow mode against Tecton's own served values is what confirms them.
+- Parity calls the generated `@online` resolvers as Python functions; it does not deploy to Chalk or go through `ChalkClient`. It covers the fraud feature service (5 views, 14 features).
+- Generated resolvers compute windows in pandas so they can mirror Tecton's tiles exactly. A production port would move them to Chalk windowed features.
+- The generated module imports `math` and `datetime` for every resolver, so a model answer that forgets one of those imports still runs.
+
 ## Layout
 
 ```

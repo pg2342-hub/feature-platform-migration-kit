@@ -83,7 +83,7 @@ def main():
         notes = v["notes"] + v["checks"]
         detail = "".join(f"<li>{e(n)}</li>" for n in notes) or "<li>Nothing to decide.</li>"
         return (f'<button type="button" class="vw {r}" data-r="{r}" data-d="{e(json.dumps({"n": v["name"], "s": status, "k": v["kind"], "f": v["file"], "h": detail}))}">'
-                f'<b>{e(v["name"])}</b>{e(v["kind"])} view, {len(v["features"])} feature{"s" if len(v["features"]) != 1 else ""}<br>{e(status)}</button>')
+                f'<b>{e(v["name"])}</b>{e(v["kind"])} view, {(str(len(v["features"])) + " feature" + ("s" if len(v["features"]) != 1 else "")) if v["features"] else "features built in a loop"}<br>{e(status)}</button>')
     counts = {r: sum(v["route"] == r for v in inv) for r in ("code", "model", "person")}
     board = "".join(card(v) for v in inv)
 
@@ -150,7 +150,7 @@ def main():
 <div class="layout">
 <div class="content">
   <h2 id="why">Why it matters</h2>
-  <p class="point">A feature platform migration fails quietly: a window that ends an hour early or a count that skips a row still returns a number. The kit converts what code can convert, asks the model only for custom transforms, and proves each value matches before anything serves traffic. It also points out where the old definitions were already wrong or stale.</p>
+  <p class="point">In a feature platform migration, a window that ends an hour early or a count that skips a row still returns a number, so nobody notices until model scores drift. The kit converts what code can convert, asks the model only for custom transforms, and compares each value with a reference before anything serves traffic. It also points out where the old definitions were already wrong or stale.</p>
 
   <h2 id="views">All {len(inv)} feature views</h2>
   <div class="seg" role="radiogroup" aria-label="Filter views">
@@ -165,7 +165,7 @@ def main():
   <h2 id="fresh">What the daily tiles hide</h2>
   <p class="point">Tecton's batch counts arrive in daily tiles, so a transaction scored at 6 PM cannot see anything the same user did earlier that day. Converted to Chalk, the same feature can compute at request time. On the scored transactions, this is the share with earlier same-day activity that the tiled value missed (mean {fr['hours_stale_mean']:.1f} hours of the day unseen):</p>
   {bars}
-  <p class="note">Fraud: {fr['fraud']['unseen_same_day_txns_mean']:.2f} unseen same-day transactions on average. Not fraud: {fr['legit']['unseen_same_day_txns_mean']:.2f}. The parity run checks both modes, so the switch to fresh values is a setting, not a rewrite.</p>
+  <p class="note">Fraud: {fr['fraud']['unseen_same_day_txns_mean']:.2f} unseen same-day transactions on average. Not fraud: {fr['legit']['unseen_same_day_txns_mean']:.2f}. The parity run checks both modes, so serving fresh values later means changing one setting.</p>
 
   <h2 id="defs">Definition checks</h2>
   <p class="point">Before converting, the kit reads each definition for logic that looks wrong. It keeps Tecton's behaviour and flags it for a person.</p>
@@ -178,6 +178,7 @@ def main():
 
   <h2 id="checks">Other checks</h2>
   <p class="point">Leakage probe: a $1,000,000,000 transaction added one second after each of {p['leakage']['events'] if p else 0} scored transactions changed <b>{p['leakage']['values_changed_by_future_txn'] if p else 'n/a'}</b> values. Local Python time per resolver call (median, not Chalk's production engine): {", ".join(f"{e(k)} {v} ms" for k, v in lat.items())}.</p>
+  <p class="point">Limits. The reference states my reading of Tecton's window rules (README, assumptions 1 to 5), so a match shows the Chalk code follows those rules; the first days of a real shadow run check the rules against Tecton's own served values. Parity calls the resolvers as Python functions, not through Chalk's engine, and covers the 5 views (14 features) of the fraud feature service. The generated resolvers compute windows in pandas to mirror Tecton exactly; a production port would move them to Chalk's windowed features. The leakage probe covers {p['leakage']['events'] if p else 0} events on the user views.</p>
 </div>
 
 <aside class="side" aria-label="About this build">
