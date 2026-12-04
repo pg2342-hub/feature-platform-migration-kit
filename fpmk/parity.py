@@ -33,11 +33,16 @@ def load_transactions(path: Path) -> pd.DataFrame:
 
 def sample_events(tx: pd.DataFrame, n: int, seed: int = 7, days: int = 30) -> pd.DataFrame:
     """Score n real transactions from the last `days` days (each scored at its own timestamp)."""
-    recent = tx[tx["timestamp"] >= tx["timestamp"].max() - pd.Timedelta(days=days)]
+    # events need 90 days of history behind them (the longest window); prefer the last `days` days
+    eligible = tx[tx["timestamp"] >= tx["timestamp"].min() + pd.Timedelta(days=90)]
+    recent = eligible[eligible["timestamp"] >= tx["timestamp"].max() - pd.Timedelta(days=days)]
+    if len(recent) < n:
+        recent = eligible
+    n = min(n, len(recent))
     fraud = recent[recent["is_fraud"] == 1]
     k = min(len(fraud), n // 5)  # keep enough fraud cases to say something about them
-    ev = pd.concat([fraud.sample(k, random_state=seed),
-                    recent[recent["is_fraud"] == 0].sample(n - k, random_state=seed)])
+    legit = recent[recent["is_fraud"] == 0]
+    ev = pd.concat([fraud.sample(k, random_state=seed), legit.sample(min(n - k, len(legit)), random_state=seed)])
     ev = ev.rename(columns={"transaction_id": "event_id"}).reset_index(drop=True)
     return ev[["event_id", "user_id", "merchant", "amt", "is_fraud", "timestamp"]]
 
