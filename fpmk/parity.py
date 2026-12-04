@@ -72,7 +72,7 @@ def run_chalk(module, tx: pd.DataFrame, events: pd.DataFrame, compat: bool) -> t
             t0 = time.perf_counter()
             res = fn(uf if name in USER_VIEWS else mf, now)
             timings[name].append(time.perf_counter() - t0)
-            row.update({k.split(".")[-1]: v for k, v in _items(res)})
+            row.update({k.split(".")[-1]: v for k, v in _items(res, fn)})
         mean = row.get("user_transaction_amount_metrics__amt_mean_1d_continuous")
         t0 = time.perf_counter()
         row[f"{CALC}__{CALC}"] = getattr(module, CALC)(float(e.amt), mean)
@@ -81,7 +81,10 @@ def run_chalk(module, tx: pd.DataFrame, events: pd.DataFrame, compat: bool) -> t
     return pd.DataFrame(rows), timings
 
 
-def _items(res):
+def _items(res, fn=None):
+    if res is None or isinstance(res, (int, float, str, bool)):
+        # a single-feature resolver returns the bare value; its name is the return annotation
+        return [(str(fn.fn.__annotations__["return"]), res)]
     if hasattr(res, "items"):
         return list(res.items())
     return [(k, getattr(res, k)) for k in vars(res) if not k.startswith("_")]
@@ -152,8 +155,8 @@ def leakage_probe(module, tx: pd.DataFrame, events: pd.DataFrame, k: int = 50) -
             fn = getattr(module, name, None)
             if fn is None:
                 continue
-            a = dict(_items(fn(_chalk_frame(base), now)))
-            b = dict(_items(fn(_chalk_frame(pd.concat([base, fut])), now)))
+            a = dict(_items(fn(_chalk_frame(base), now), fn))
+            b = dict(_items(fn(_chalk_frame(pd.concat([base, fut])), now), fn))
             changed += sum(not _same(a[x], b[x]) for x in a)
     return {"events": k, "values_changed_by_future_txn": changed}
 

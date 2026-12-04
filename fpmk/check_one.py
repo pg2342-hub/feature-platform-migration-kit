@@ -27,12 +27,15 @@ def smoke(mod, view: str, users, tx) -> dict:
         last = ut.iloc[-1] if len(ut) else None
         vals = {f"users__{c}": getattr(u, c) for c in users.columns}
         vals.update({f"recipient_users__{c}": getattr(u, c) for c in users.columns})
+        vals.update({"user_home_location__lat": u.lat, "user_home_location__long": u.long,
+                     "recipient_user_home_location__lat": users.iloc[0].lat,
+                     "recipient_user_home_location__long": users.iloc[0].long})
         vals["user_date_of_birth__user_date_of_birth"] = str(pd.Timestamp(u.dob).date())
         if last is not None:
             vals.update({"request_timestamp": last["timestamp"].isoformat(), "request_lat": last["merch_lat"],
                          "request_long": last["merch_long"], "request_amt": last["amt"]})
         try:
-            args = [checks._arg_value(a, k, {**vals, "ts": last["timestamp"].to_pydatetime() if last is not None else None},
+            args = [checks._arg_value(a, k, {**checks.DEFAULTS, **vals, "ts": last["timestamp"].to_pydatetime() if last is not None else None},
                                       ut, parity._chalk_frame) for k, a in ann.items()]
             res(*args)
             ok += 1

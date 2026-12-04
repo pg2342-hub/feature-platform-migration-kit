@@ -27,8 +27,10 @@ CASES = {
          {"user_distinct_merchant_transaction_count_30d__distinct_merchant_transaction_count_30d": 2}),
         ("TECTON", {"_tx_user": "user_2", "ts": U(2022, 5, 2)},
          {"user_distinct_merchant_transaction_count_30d__distinct_merchant_transaction_count_30d": 1}),
-        ("SPEC", {"_tx_user": "user_2", "ts": U(2022, 5, 1, 23)},  # May 1 run not published yet
-         {"user_distinct_merchant_transaction_count_30d__distinct_merchant_transaction_count_30d": 0}),
+        # Before the May 1 run publishes, the latest run covers Apr 1 to May 1, where user_2 has no
+        # transactions, so Tecton emits no row and serves null.
+        ("SPEC", {"_tx_user": "user_2", "ts": U(2022, 5, 1, 23)},
+         {"user_distinct_merchant_transaction_count_30d__distinct_merchant_transaction_count_30d": None}),
     ],
     "user_credit_card_issuer": [
         ("SPEC", {"users__cc_num": 4111111111111111}, {"user_credit_card_issuer__credit_card_issuer": "Visa"}),
@@ -36,18 +38,38 @@ CASES = {
         ("SPEC", {"users__cc_num": 6011000000000004}, {"user_credit_card_issuer__credit_card_issuer": "Discover"}),
         ("SPEC", {"users__cc_num": 3714496353984310}, {"user_credit_card_issuer__credit_card_issuer": "other"}),
     ],
+    "complex_data_type_odfv": [  # Tecton tests/realtime_features/test_complex_data_type.py shape
+        ("SPEC", {"request_string_map": {"k": "v"}, "request_two_dimensional_array": [["a", "b"]],
+                  "request_simple_struct": {"string_field": "s", "float64_field": 1.5}},
+         {"complex_data_type_odfv__output_string_map": {"k": "v", "new_key": "new_value"},
+          "complex_data_type_odfv__output_two_dimensional_array": [["a", "b"], ["value"]],
+          "complex_data_type_odfv__output_simple_struct": {"string_field": None, "float64_field": 1.5}}),
+    ],
     "user_date_of_birth": [("SPEC", {"users__dob": "1992-12-05"},
                             {"user_date_of_birth__user_date_of_birth": "1992-12-05"})],
     "transaction_distance_from_home": [  # SF to NYC, haversine 2.x mean radius
-        ("SPEC", {"request_lat": 40.7128, "request_long": -74.0060, "users__lat": 37.7749, "users__long": -122.4194},
+        ("SPEC", {"request_lat": 40.7128, "request_long": -74.0060, "users__lat": 37.7749, "users__long": -122.4194,
+                  "user_home_location__lat": 37.7749, "user_home_location__long": -122.4194},
          {"transaction_distance_from_home__dist_km": 4129.09}),
     ],
     "user_to_user_distance": [
         ("SPEC", {"users__lat": 37.7749, "users__long": -122.4194,
-                  "recipient_users__lat": 40.7128, "recipient_users__long": -74.0060},
+                  "user_home_location__lat": 37.7749, "user_home_location__long": -122.4194,
+                  "recipient_users__lat": 40.7128, "recipient_users__long": -74.0060,
+                  "recipient_user_home_location__lat": 40.7128, "recipient_user_home_location__long": -74.0060},
          {"user_to_user_distance__dist_km": 4129.09}),
     ],
 }
+
+
+# Inputs a case does not pin: one plausible user row and request. A translation may read
+# extra columns (e.g. a feature timestamp); those get these values, not a failure.
+DEFAULTS = {"users__signup_timestamp": U(2018, 1, 1), "users__cc_num": 4111111111111111,
+            "users__dob": "1992-12-05", "users__lat": 37.7749, "users__long": -122.4194,
+            "request_timestamp": "2022-05-02T00:00:00+00:00", "request_amt": 50.0,
+            "request_lat": 40.7128, "request_long": -74.0060,
+            "request_string_map": {"k": "v"}, "request_two_dimensional_array": [["a"]],
+            "request_simple_struct": {"string_field": "s", "float64_field": 1.0}}
 
 
 def _arg_value(annotation: str, name: str, inputs: dict, tx: pd.DataFrame, make_frame):
@@ -58,6 +80,8 @@ def _arg_value(annotation: str, name: str, inputs: dict, tx: pd.DataFrame, make_
     key = re.sub(r"^(User|Transaction)\.(user\.)?", "", annotation)
     if key in inputs:
         return inputs[key]
+    if key in DEFAULTS:
+        return DEFAULTS[key]
     raise KeyError(f"no test value for input {annotation}")
 
 
