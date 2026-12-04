@@ -1,0 +1,43 @@
+name: translate
+# Manual: asks the model to translate the custom views (Batches API), re-runs every check and parity,
+# and commits the results. Push CI never calls the API.
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: "Translation runs (final gate uses 3)"
+        default: "1"
+      translate:
+        description: "Call the model (false = just refresh results from saved answers)"
+        default: "true"
+permissions:
+  contents: write
+jobs:
+  translate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: scripts/fetch_sources.sh
+      - name: Run
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ "${{ inputs.translate }}" = "true" ]; then
+            rm -f results/translations/run*.json
+            python scripts/run_all.py --translate --runs "${{ inputs.runs }}" --events 1000
+          else
+            python scripts/run_all.py --events 1000
+          fi
+      - run: python scripts/build_demo.py
+      - name: Commit results
+        run: |
+          git config user.name "Pranav Gudise"
+          git config user.email "273664482+pg2342-hub@users.noreply.github.com"
+          git add results generated docs
+          git commit -m "Refresh translations, checks and parity results" || echo "nothing to commit"
+          git push

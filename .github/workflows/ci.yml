@@ -1,0 +1,25 @@
+name: ci
+on:
+  push:
+  pull_request:
+jobs:
+  test-and-parity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: scripts/fetch_sources.sh
+      - name: Unit tests and Tecton's own test cases
+        run: pytest -q tests
+      - name: Convert, check saved translations, and run parity on Tecton's demo data (no API calls)
+        run: python scripts/run_all.py --events 1000
+      - uses: actions/upload-artifact@v4
+        with:
+          name: results
+          path: |
+            results/
+            generated/
