@@ -51,7 +51,11 @@
   "translated_and_shipped": [
     "transaction_user_is_adult",
     "user_age",
+    "user_credit_card_issuer",
+    "user_date_of_birth",
+    "user_distinct_merchant_transaction_count_30d",
     "user_recent_transactions",
+    "user_to_user_distance",
     "user_weekend_transaction_count_30d"
   ],
   "model_runs": [
@@ -61,7 +65,7 @@
         "transaction_user_is_adult": {
           "usage": {
             "input": 755,
-            "output": 1989,
+            "output": 2428,
             "cache_read": 0,
             "cache_write": 6438
           },
@@ -72,62 +76,58 @@
             "first_error": null
           },
           "flags": [
-            "Tecton declares online=False and offline=False, so this view is never",
-            "the age test uses 18*365 days and ignores leap days, so users within about"
+            "Tecton declares this view with online=False and offline=False, so it",
+            "\"adult\" is age_in_days > 18*365. That ignores leap days, so a user"
           ],
           "passed": true
         },
         "user_credit_card_issuer": {
           "usage": {
             "input": 735,
-            "output": 2155,
+            "output": 1999,
             "cache_read": 6438,
             "cache_write": 0
           },
           "cases": [
             {
               "origin": "SPEC",
-              "ok": false,
-              "error": "KeyError: 'no test value for input User.users__signup_timestamp'"
+              "ok": true,
+              "expected": {
+                "user_credit_card_issuer__credit_card_issuer": "Visa"
+              },
+              "got": {
+                "user_credit_card_issuer__credit_card_issuer": "Visa"
+              }
             },
             {
               "origin": "SPEC",
-              "ok": false,
-              "error": "KeyError: 'no test value for input User.users__signup_timestamp'"
+              "ok": true,
+              "expected": {
+                "user_credit_card_issuer__credit_card_issuer": "MasterCard"
+              },
+              "got": {
+                "user_credit_card_issuer__credit_card_issuer": "MasterCard"
+              }
             },
             {
               "origin": "SPEC",
-              "ok": false,
-              "error": "KeyError: 'no test value for input User.users__signup_timestamp'"
+              "ok": true,
+              "expected": {
+                "user_credit_card_issuer__credit_card_issuer": "Discover"
+              },
+              "got": {
+                "user_credit_card_issuer__credit_card_issuer": "Discover"
+              }
             },
             {
               "origin": "SPEC",
-              "ok": false,
-              "error": "KeyError: 'no test value for input User.users__signup_timestamp'"
-            }
-          ],
-          "smoke": {
-            "calls": 20,
-            "ok": 20,
-            "first_error": null
-          },
-          "flags": [
-            "Tecton declares this view with online=False and offline=False, so it"
-          ],
-          "passed": false
-        },
-        "user_date_of_birth": {
-          "usage": {
-            "input": 679,
-            "output": 1909,
-            "cache_read": 6438,
-            "cache_write": 0
-          },
-          "cases": [
-            {
-              "origin": "SPEC",
-              "ok": false,
-              "error": "KeyError: 'no test value for input User.users__signup_timestamp'"
+              "ok": true,
+              "expected": {
+                "user_credit_card_issuer__credit_card_issuer": "other"
+              },
+              "got": {
+                "user_credit_card_issuer__credit_card_issuer": "other"
+              }
             }
           ],
           "smoke": {
@@ -138,12 +138,39 @@
           "flags": [
             "Tecton declares online=False and offline=False, so this view is never"
           ],
-          "passed": false
+          "passed": true
+        },
+        "user_date_of_birth": {
+          "usage": {
+            "input": 679,
+            "output": 1555,
+            "cache_read": 6438,
+            "cache_write": 0
+          },
+          "cases": [
+            {
+              "origin": "SPEC",
+              "ok": true,
+              "expected": {
+                "user_date_of_birth__user_date_of_birth": "1992-12-05"
+              },
+              "got": {
+                "user_date_of_birth__user_date_of_birth": "1992-12-05"
+              }
+            }
+          ],
+          "smoke": {
+            "calls": 20,
+            "ok": 20,
+            "first_error": null
+          },
+          "flags": [],
+          "passed": true
         },
         "user_distinct_merchant_transaction_count_30d": {
           "usage": {
             "input": 1027,
-            "output": 3422,
+            "output": 2203,
             "cache_read": 6438,
             "cache_write": 0
           },
@@ -170,9 +197,9 @@
             },
             {
               "origin": "SPEC",
-              "ok": false,
+              "ok": true,
               "expected": {
-                "user_distinct_merchant_transaction_count_30d__distinct_merchant_transaction_count_30d": 0
+                "user_distinct_merchant_transaction_count_30d__distinct_merchant_transaction_count_30d": null
               },
               "got": {
                 "user_distinct_merchant_transaction_count_30d__distinct_merchant_transaction_count_30d": null
@@ -185,14 +212,14 @@
             "first_error": null
           },
           "flags": [
-            "ttl is 2 days but batch_schedule is 1 day. If the user has no transactions"
+            "Because ttl=2d is longer than batch_schedule=1d, a user with no"
           ],
-          "passed": false
+          "passed": true
         },
         "user_weekend_transaction_count_30d": {
           "usage": {
             "input": 643,
-            "output": 1132,
+            "output": 1405,
             "cache_read": 6438,
             "cache_write": 0
           },
@@ -203,32 +230,14 @@
             "first_error": null
           },
           "flags": [
-            "Tecton's 'count' counts non-null values of is_weekend. The column is 0 or 1 and"
+            "Tecton's 'count' counts non-null values of is_weekend. is_weekend is 0 or 1"
           ],
           "passed": true
         },
         "complex_data_type_odfv": {
           "usage": {
             "input": 839,
-            "output": 1796,
-            "cache_read": 6438,
-            "cache_write": 0
-          },
-          "cases": [],
-          "smoke": {
-            "calls": 20,
-            "ok": 0,
-            "first_error": "KeyError: 'no test value for input Transaction.request_string_map'"
-          },
-          "flags": [
-            "Tecton always sets string_field to None, so the output struct's"
-          ],
-          "passed": false
-        },
-        "transaction_distance_from_home": {
-          "usage": {
-            "input": 483,
-            "output": 1019,
+            "output": 1399,
             "cache_read": 6438,
             "cache_write": 0
           },
@@ -236,23 +245,45 @@
             {
               "origin": "SPEC",
               "ok": false,
-              "error": "KeyError: 'no test value for input Transaction.user.user_home_location__lat'"
+              "error": "TypeError: Invalid type annotation for feature 'Transaction.request_two_dimensional_array': list must be of scalar types, not list[list[str]] | None"
+            }
+          ],
+          "smoke": {
+            "calls": 20,
+            "ok": 17,
+            "first_error": "TypeError: Only homogeneous dicts supported, found `typing.Dict[str, object]`"
+          },
+          "flags": [],
+          "passed": false
+        },
+        "transaction_distance_from_home": {
+          "usage": {
+            "input": 483,
+            "output": 1481,
+            "cache_read": 6438,
+            "cache_write": 0
+          },
+          "cases": [
+            {
+              "origin": "SPEC",
+              "ok": false,
+              "error": "NameError: name 'math' is not defined"
             }
           ],
           "smoke": {
             "calls": 20,
             "ok": 0,
-            "first_error": "KeyError: 'no test value for input Transaction.user.user_home_location__lat'"
+            "first_error": "NameError: name 'math' is not defined"
           },
           "flags": [
-            "Tecton passes user_home_location values to haversine() unguarded."
+            "Tecton passes a missing home location or request coordinate straight to"
           ],
           "passed": false
         },
         "user_age": {
           "usage": {
             "input": 469,
-            "output": 1494,
+            "output": 1450,
             "cache_read": 6438,
             "cache_write": 0
           },
@@ -273,37 +304,44 @@
             "ok": 20,
             "first_error": null
           },
-          "flags": [],
+          "flags": [
+            "Tecton calls .replace(tzinfo=None), which drops any UTC offset"
+          ],
           "passed": true
         },
         "user_to_user_distance": {
           "usage": {
             "input": 551,
-            "output": 1878,
+            "output": 1921,
             "cache_read": 6438,
             "cache_write": 0
           },
           "cases": [
             {
               "origin": "SPEC",
-              "ok": false,
-              "error": "KeyError: 'no test value for input Transaction.user.user_home_location__lat'"
+              "ok": true,
+              "expected": {
+                "user_to_user_distance__dist_km": 4129.09
+              },
+              "got": {
+                "user_to_user_distance__dist_km": 4129.091868394031
+              }
             }
           ],
           "smoke": {
             "calls": 20,
-            "ok": 0,
-            "first_error": "KeyError: 'no test value for input Transaction.user.user_home_location__lat'"
+            "ok": 20,
+            "first_error": null
           },
           "flags": [
-            "In Tecton, a missing home location (no row, or ttl expired) passes"
+            "Tecton gives no defined result when either user has no home"
           ],
-          "passed": false
+          "passed": true
         },
         "user_recent_transactions": {
           "usage": {
             "input": 691,
-            "output": 2003,
+            "output": 1379,
             "cache_read": 6438,
             "cache_write": 0
           },
@@ -314,16 +352,630 @@
             "first_error": null
           },
           "flags": [
-            "aggregation_leading_edge=LATEST_EVENT_TIME anchors the online window",
-            "online=False and offline=False, so Tecton never materializes this",
-            "with no events in the window Tecton serves null, not an empty list."
+            "Tecton declares this view with online=False and offline=False, so it is"
+          ],
+          "passed": true
+        }
+      }
+    },
+    {
+      "run": "run2.json",
+      "views": {
+        "transaction_user_is_adult": {
+          "usage": {
+            "input": 755,
+            "output": 2993,
+            "cache_read": 6438,
+            "cache_write": 0
+          },
+          "cases": [],
+          "smoke": {
+            "calls": 20,
+            "ok": 20,
+            "first_error": null
+          },
+          "flags": [
+            "Tecton declares this view with online=False and offline=False, so it is",
+            "18*365 days is about 4-5 days short of 18 calendar years because of leap"
+          ],
+          "passed": true
+        },
+        "user_credit_card_issuer": {
+          "usage": {
+            "input": 735,
+            "output": 2144,
+            "cache_read": 6438,
+            "cache_write": 0
+          },
+          "cases": [
+            {
+              "origin": "SPEC",
+              "ok": true,
+              "expected": {
+                "user_credit_card_issuer__credit_card_issuer": "Visa"
+              },
+              "got": {
+                "user_credit_card_issuer__credit_card_issuer": "Visa"
+              }
+            },
+            {
+              "origin": "SPEC",
+              "ok": true,
+              "expected": {
+                "user_credit_card_issuer__credit_card_issuer": "MasterCard"
+              },
+              "got": {
+                "user_credit_card_issuer__credit_card_issuer": "MasterCard"
+              }
+            },
+            {
+              "origin": "SPEC",
+              "ok": true,
+              "expected": {
+                "user_credit_card_issuer__credit_card_issuer": "Discover"
+              },
+              "got": {
+                "user_credit_card_issuer__credit_card_issuer": "Discover"
+              }
+            },
+            {
+              "origin": "SPEC",
+              "ok": true,
+              "expected": {
+                "user_credit_card_issuer__credit_card_issuer": "other"
+              },
+              "got": {
+                "user_credit_card_issuer__credit_card_issuer": "other"
+              }
+            }
+          ],
+          "smoke": {
+            "calls": 20,
+            "ok": 20,
+            "first_error": null
+          },
+          "flags": [
+            "Tecton declares this view with online=False and offline=False, so it"
+          ],
+          "passed": true
+        },
+        "user_date_of_birth": {
+          "usage": {
+            "input": 679,
+            "output": 2082,
+            "cache_read": 6438,
+            "cache_write": 0
+          },
+          "cases": [
+            {
+              "origin": "SPEC",
+              "ok": true,
+              "expected": {
+                "user_date_of_birth__user_date_of_birth": "1992-12-05"
+              },
+              "got": {
+                "user_date_of_birth__user_date_of_birth": "1992-12-05"
+              }
+            }
+          ],
+          "smoke": {
+            "calls": 20,
+            "ok": 20,
+            "first_error": null
+          },
+          "flags": [
+            "Tecton declares this view with online=False and offline=False, so it is never"
+          ],
+          "passed": true
+        },
+        "user_distinct_merchant_transaction_count_30d": {
+          "usage": {
+            "input": 1027,
+            "output": 2772,
+            "cache_read": 6438,
+            "cache_write": 0
+          },
+          "cases": [
+            {
+              "origin": "TECTON",
+              "ok": true,
+              "expected": {
+                "user_distinct_merchant_transaction_count_30d__distinct_merchant_transaction_count_30d": 2
+              },
+              "got": {
+                "user_distinct_merchant_transaction_count_30d__distinct_merchant_transaction_count_30d": 2
+              }
+            },
+            {
+              "origin": "TECTON",
+              "ok": true,
+              "expected": {
+                "user_distinct_merchant_transaction_count_30d__distinct_merchant_transaction_count_30d": 1
+              },
+              "got": {
+                "user_distinct_merchant_transaction_count_30d__distinct_merchant_transaction_count_30d": 1
+              }
+            },
+            {
+              "origin": "SPEC",
+              "ok": true,
+              "expected": {
+                "user_distinct_merchant_transaction_count_30d__distinct_merchant_transaction_count_30d": null
+              },
+              "got": {
+                "user_distinct_merchant_transaction_count_30d__distinct_merchant_transaction_count_30d": null
+              }
+            }
+          ],
+          "smoke": {
+            "calls": 20,
+            "ok": 20,
+            "first_error": null
+          },
+          "flags": [],
+          "passed": true
+        },
+        "user_weekend_transaction_count_30d": {
+          "usage": {
+            "input": 643,
+            "output": 1423,
+            "cache_read": 6438,
+            "cache_write": 0
+          },
+          "cases": [],
+          "smoke": {
+            "calls": 20,
+            "ok": 20,
+            "first_error": null
+          },
+          "flags": [
+            "Tecton uses function='count' on is_weekend. That counts non-null"
+          ],
+          "passed": true
+        },
+        "complex_data_type_odfv": {
+          "usage": {
+            "input": 839,
+            "output": 1854,
+            "cache_read": 6438,
+            "cache_write": 0
+          },
+          "cases": [
+            {
+              "origin": "SPEC",
+              "ok": false,
+              "error": "TypeError: Could not get type hints of feature class 'transaction' from filename /home/runner/work/feature-platform-migration-kit/feature-platform-migration-kit/generated/_check_complex_data_type_odfv.py: name 'ComplexDataTypeSimpleStruct' is not defined"
+            }
+          ],
+          "smoke": {
+            "calls": 20,
+            "ok": 0,
+            "first_error": "TypeError: Could not get type hints of feature class 'transaction' from filename /home/runner/work/feature-platform-migration-kit/feature-platform-migration-kit/generated/_check_complex_data_type_odfv.py: name 'ComplexDataTypeSimpleStruct' is not defined"
+          },
+          "flags": [
+            "Tecton raises an error if a request field is None. We do the same."
+          ],
+          "passed": false
+        },
+        "transaction_distance_from_home": {
+          "usage": {
+            "input": 483,
+            "output": 1528,
+            "cache_read": 6438,
+            "cache_write": 0
+          },
+          "cases": [
+            {
+              "origin": "SPEC",
+              "ok": true,
+              "expected": {
+                "transaction_distance_from_home__dist_km": 4129.09
+              },
+              "got": {
+                "transaction_distance_from_home__dist_km": 4129.091868394031
+              }
+            }
+          ],
+          "smoke": {
+            "calls": 20,
+            "ok": 20,
+            "first_error": null
+          },
+          "flags": [
+            "Tecton passes None straight into haversine(). Its python mode would"
+          ],
+          "passed": true
+        },
+        "user_age": {
+          "usage": {
+            "input": 469,
+            "output": 835,
+            "cache_read": 6438,
+            "cache_write": 0
+          },
+          "cases": [
+            {
+              "origin": "TECTON",
+              "ok": true,
+              "expected": {
+                "user_age__user_age": 10387
+              },
+              "got": {
+                "user_age__user_age": 10387
+              }
+            }
+          ],
+          "smoke": {
+            "calls": 20,
+            "ok": 20,
+            "first_error": null
+          },
+          "flags": [
+            "Tecton raises an error if the date of birth is missing."
+          ],
+          "passed": true
+        },
+        "user_to_user_distance": {
+          "usage": {
+            "input": 551,
+            "output": 2081,
+            "cache_read": 6438,
+            "cache_write": 0
+          },
+          "cases": [
+            {
+              "origin": "SPEC",
+              "ok": true,
+              "expected": {
+                "user_to_user_distance__dist_km": 4129.09
+              },
+              "got": {
+                "user_to_user_distance__dist_km": 4129.091868394031
+              }
+            }
+          ],
+          "smoke": {
+            "calls": 20,
+            "ok": 20,
+            "first_error": null
+          },
+          "flags": [
+            "Tecton reads the recipient side from the batch view user_home_location,",
+            "Tecton's python UDF passes None for a missing location, and"
+          ],
+          "passed": true
+        },
+        "user_recent_transactions": {
+          "usage": {
+            "input": 691,
+            "output": 2165,
+            "cache_read": 6438,
+            "cache_write": 0
+          },
+          "cases": [],
+          "smoke": {
+            "calls": 20,
+            "ok": 20,
+            "first_error": null
+          },
+          "flags": [
+            "the description says \"Most recent 10 transaction amounts\", but last_distinct",
+            "the Tecton view sets online=False and offline=False, so Tecton never serves it."
+          ],
+          "passed": true
+        }
+      }
+    },
+    {
+      "run": "run3.json",
+      "views": {
+        "transaction_user_is_adult": {
+          "usage": {
+            "input": 755,
+            "output": 2218,
+            "cache_read": 6438,
+            "cache_write": 0
+          },
+          "cases": [],
+          "smoke": {
+            "calls": 20,
+            "ok": 20,
+            "first_error": null
+          },
+          "flags": [
+            "Tecton declares this view with online=False and offline=False, so it is never",
+            "\"adult\" is measured as age in days > 18*365. That ignores leap days, so a user"
+          ],
+          "passed": true
+        },
+        "user_credit_card_issuer": {
+          "usage": {
+            "input": 735,
+            "output": 2363,
+            "cache_read": 6438,
+            "cache_write": 0
+          },
+          "cases": [
+            {
+              "origin": "SPEC",
+              "ok": true,
+              "expected": {
+                "user_credit_card_issuer__credit_card_issuer": "Visa"
+              },
+              "got": {
+                "user_credit_card_issuer__credit_card_issuer": "Visa"
+              }
+            },
+            {
+              "origin": "SPEC",
+              "ok": true,
+              "expected": {
+                "user_credit_card_issuer__credit_card_issuer": "MasterCard"
+              },
+              "got": {
+                "user_credit_card_issuer__credit_card_issuer": "MasterCard"
+              }
+            },
+            {
+              "origin": "SPEC",
+              "ok": true,
+              "expected": {
+                "user_credit_card_issuer__credit_card_issuer": "Discover"
+              },
+              "got": {
+                "user_credit_card_issuer__credit_card_issuer": "Discover"
+              }
+            },
+            {
+              "origin": "SPEC",
+              "ok": true,
+              "expected": {
+                "user_credit_card_issuer__credit_card_issuer": "other"
+              },
+              "got": {
+                "user_credit_card_issuer__credit_card_issuer": "other"
+              }
+            }
+          ],
+          "smoke": {
+            "calls": 20,
+            "ok": 20,
+            "first_error": null
+          },
+          "flags": [
+            "Tecton declares online=False and offline=False, so this view is never",
+            "users who signed up before 2017-01-01 therefore never get a value,"
+          ],
+          "passed": true
+        },
+        "user_date_of_birth": {
+          "usage": {
+            "input": 679,
+            "output": 2586,
+            "cache_read": 6438,
+            "cache_write": 0
+          },
+          "cases": [
+            {
+              "origin": "SPEC",
+              "ok": true,
+              "expected": {
+                "user_date_of_birth__user_date_of_birth": "1992-12-05"
+              },
+              "got": {
+                "user_date_of_birth__user_date_of_birth": "1992-12-05"
+              }
+            }
+          ],
+          "smoke": {
+            "calls": 20,
+            "ok": 20,
+            "first_error": null
+          },
+          "flags": [
+            "Tecton declares this view online=False, offline=False, so Tecton never"
+          ],
+          "passed": true
+        },
+        "user_distinct_merchant_transaction_count_30d": {
+          "usage": {
+            "input": 1027,
+            "output": 3111,
+            "cache_read": 6438,
+            "cache_write": 0
+          },
+          "cases": [
+            {
+              "origin": "TECTON",
+              "ok": true,
+              "expected": {
+                "user_distinct_merchant_transaction_count_30d__distinct_merchant_transaction_count_30d": 2
+              },
+              "got": {
+                "user_distinct_merchant_transaction_count_30d__distinct_merchant_transaction_count_30d": 2
+              }
+            },
+            {
+              "origin": "TECTON",
+              "ok": true,
+              "expected": {
+                "user_distinct_merchant_transaction_count_30d__distinct_merchant_transaction_count_30d": 1
+              },
+              "got": {
+                "user_distinct_merchant_transaction_count_30d__distinct_merchant_transaction_count_30d": 1
+              }
+            },
+            {
+              "origin": "SPEC",
+              "ok": true,
+              "expected": {
+                "user_distinct_merchant_transaction_count_30d__distinct_merchant_transaction_count_30d": null
+              },
+              "got": {
+                "user_distinct_merchant_transaction_count_30d__distinct_merchant_transaction_count_30d": null
+              }
+            }
+          ],
+          "smoke": {
+            "calls": 20,
+            "ok": 20,
+            "first_error": null
+          },
+          "flags": [
+            "The description says \"how many transactions the user has made to",
+            "Because of the 2d ttl plus Tecton's \"no row emitted\" behaviour, a"
+          ],
+          "passed": true
+        },
+        "user_weekend_transaction_count_30d": {
+          "usage": {
+            "input": 643,
+            "output": 1288,
+            "cache_read": 6438,
+            "cache_write": 0
+          },
+          "cases": [],
+          "smoke": {
+            "calls": 20,
+            "ok": 20,
+            "first_error": null
+          },
+          "flags": [
+            "Tecton uses function='count' on 'is_weekend'. That counts non-null values,"
+          ],
+          "passed": true
+        },
+        "complex_data_type_odfv": {
+          "usage": {
+            "input": 839,
+            "output": 1627,
+            "cache_read": 6438,
+            "cache_write": 0
+          },
+          "cases": [
+            {
+              "origin": "SPEC",
+              "ok": false,
+              "error": "TypeError: Invalid type annotation for feature 'Transaction.request_two_dimensional_array': list must be of scalar types, not list[list[str]] | None"
+            }
+          ],
+          "smoke": {
+            "calls": 20,
+            "ok": 19,
+            "first_error": "TypeError: Invalid type annotation for feature 'Transaction.complex_data_type_odfv__output_two_dimensional_array': list must be of scalar types, not list[list[str]] | None"
+          },
+          "flags": [],
+          "passed": false
+        },
+        "transaction_distance_from_home": {
+          "usage": {
+            "input": 483,
+            "output": 1077,
+            "cache_read": 6438,
+            "cache_write": 0
+          },
+          "cases": [
+            {
+              "origin": "SPEC",
+              "ok": true,
+              "expected": {
+                "transaction_distance_from_home__dist_km": 4129.09
+              },
+              "got": {
+                "transaction_distance_from_home__dist_km": 4129.091868394031
+              }
+            }
+          ],
+          "smoke": {
+            "calls": 20,
+            "ok": 20,
+            "first_error": null
+          },
+          "flags": [
+            "Tecton's haversine() raises if any coordinate is None (for example,"
+          ],
+          "passed": true
+        },
+        "user_age": {
+          "usage": {
+            "input": 469,
+            "output": 1209,
+            "cache_read": 6438,
+            "cache_write": 0
+          },
+          "cases": [
+            {
+              "origin": "TECTON",
+              "ok": true,
+              "expected": {
+                "user_age__user_age": 10387
+              },
+              "got": {
+                "user_age__user_age": 10387
+              }
+            }
+          ],
+          "smoke": {
+            "calls": 20,
+            "ok": 20,
+            "first_error": null
+          },
+          "flags": [
+            "Tecton calls datetime.fromisoformat(None) when the user has no"
+          ],
+          "passed": true
+        },
+        "user_to_user_distance": {
+          "usage": {
+            "input": 551,
+            "output": 1377,
+            "cache_read": 6438,
+            "cache_write": 0
+          },
+          "cases": [
+            {
+              "origin": "SPEC",
+              "ok": true,
+              "expected": {
+                "user_to_user_distance__dist_km": 4129.09
+              },
+              "got": {
+                "user_to_user_distance__dist_km": 4129.091868394031
+              }
+            }
+          ],
+          "smoke": {
+            "calls": 20,
+            "ok": 20,
+            "first_error": null
+          },
+          "flags": [
+            "Tecton calls haversine() directly. If either user has no home"
+          ],
+          "passed": true
+        },
+        "user_recent_transactions": {
+          "usage": {
+            "input": 691,
+            "output": 1300,
+            "cache_read": 6438,
+            "cache_write": 0
+          },
+          "cases": [],
+          "smoke": {
+            "calls": 20,
+            "ok": 20,
+            "first_error": null
+          },
+          "flags": [
+            "Tecton declares this view with online=False and offline=False, so Tecton never"
           ],
           "passed": true
         }
       }
     }
   ],
-  "model_cost_usd": 0.22,
+  "model_cost_usd": 0.63,
   "definition_checks": {
     "merchant_fraud_rate": [
       "Tecton serves this view in 24h tiles, so a value can be up to a full tile old. The Chalk version computes at request time; the parity run uses a tile-aligned mode first, then measures the freshness gain."
@@ -399,7 +1051,8 @@
         "match": 1000
       },
       "user_distinct_merchant_transaction_count_30d__distinct_merchant_transaction_count_30d": {
-        "status": "not generated"
+        "rows": 1000,
+        "match": 730
       },
       "merchant_fraud_rate__is_fraud_mean_1d_1d": {
         "rows": 1000,
@@ -456,7 +1109,8 @@
         "match": 1000
       },
       "user_distinct_merchant_transaction_count_30d__distinct_merchant_transaction_count_30d": {
-        "status": "not generated"
+        "rows": 1000,
+        "match": 730
       },
       "merchant_fraud_rate__is_fraud_mean_1d_1d": {
         "rows": 1000,
@@ -495,9 +1149,10 @@
       "values_changed_by_future_txn": 0
     },
     "local_ms_per_call_p50": {
-      "user_transaction_amount_metrics": 6.04,
-      "user_transaction_counts": 4.32,
-      "merchant_fraud_rate": 3.75,
+      "user_transaction_amount_metrics": 5.23,
+      "user_transaction_counts": 3.78,
+      "user_distinct_merchant_transaction_count_30d": 2.34,
+      "merchant_fraud_rate": 3.04,
       "transaction_amount_is_higher_than_average": 0.06
     }
   }

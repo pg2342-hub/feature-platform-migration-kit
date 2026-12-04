@@ -1,0 +1,112 @@
+{
+  "user_credit_card_issuer": {
+    "text": "```python\n# FIELDS User\n    user_credit_card_issuer__credit_card_issuer: str | None\n    users__cc_num: int | None\n    users__signup_timestamp: datetime | None\n\n# RESOLVER\n@online\ndef user_credit_card_issuer(\n    cc_num: User.users__cc_num,\n    signup_timestamp: User.users__signup_timestamp,\n    now: User.ts,\n) -> Features[User.user_credit_card_issuer__credit_card_issuer]:\n    \"\"\"Tecton batch view user_credit_card_issuer (features/batch_features/user_credit_card_issuer.py).\n\n    Row timestamp is the user's signup_timestamp. A row becomes visible once the\n    daily batch run (batch_schedule=1d) covering its signup day has run. It is\n    then served for ttl=3650d after signup_timestamp.\n    \"\"\"\n    # CHECK: Tecton declares online=False and offline=False, so this view is never\n    # materialized or served there. We still compute it with batch/ttl semantics.\n    key = 'user_credit_card_issuer__credit_card_issuer'\n    if signup_timestamp is None:\n        return User(**{key: None})\n\n    # feature_start_time=datetime(2017, 1, 1): rows timestamped before the\n    # materialization start are never materialized.\n    # CHECK: users who signed up before 2017-01-01 therefore never get a value,\n    # even though the 10-year ttl suggests older signups were meant to be included.\n    sig = rt.pd.Timestamp(signup_timestamp)\n    start = rt.pd.Timestamp(datetime(2017, 1, 1))\n    if sig.tz is not None:\n        start = start.tz_localize('UTC').tz_convert(sig.tz)\n    if sig < start:\n        return User(**{key: None})\n\n    df = rt.pd.DataFrame({'signup_timestamp': [signup_timestamp], 'cc_num': [cc_num]})\n    w = rt.in_window(df, 'signup_timestamp', now, timedelta(seconds=315360000), timedelta(seconds=86400))\n    if not len(w):\n        return User(**{key: None})\n\n    # pandas: cc_num.astype(str).str[0].map({...}).fillna('other')\n    s = str(w.iloc[-1]['cc_num'])\n    first = s[0] if len(s) else None\n    issuer = {'4': 'Visa', '5': 'MasterCard', '6': 'Discover'}.get(first, 'other')\n    return User(**{key: issuer})\n```",
+    "stop_reason": "end_turn",
+    "seconds": null,
+    "usage": {
+      "input": 735,
+      "output": 2363,
+      "cache_read": 6438,
+      "cache_write": 0
+    }
+  },
+  "user_distinct_merchant_transaction_count_30d": {
+    "text": "```python\n# FIELDS User\n    user_distinct_merchant_transaction_count_30d__distinct_merchant_transaction_count_30d: int | None\n\n# RESOLVER\n@online\ndef user_distinct_merchant_transaction_count_30d(\n    txns: User.transactions[Transaction.merchant, Transaction.timestamp],\n    now: User.ts,\n) -> User.user_distinct_merchant_transaction_count_30d__distinct_merchant_transaction_count_30d:\n    \"\"\"Tecton batch view user_distinct_merchant_transaction_count_30d\n    (features/batch_features/user_distinct_merchant_transaction_count_30d.py).\n\n    How Tecton computes it:\n      - It runs once a day (batch_schedule=1d, incremental_backfills=True).\n      - The run that ends at E reads transactions in [E - 30d, E).\n      - That run writes one row per user who has transactions:\n        nunique(merchant), with timestamp E - 1us.\n      - A user with no transactions in that range gets no new row. Their\n        previous row keeps being served until its ttl (2d) runs out.\n      - feature_start_time is 2022-04-01, so the first run ends 2022-04-02.\n\n    At request time `now`:\n      - The latest completed run ends at E = floor(now, 1d), in UTC.\n      - That run's row (timestamp E - 1us) is valid, because E - 1us <= now.\n      - The previous run's row (timestamp E - 1d - 1us) is still within the\n        2d ttl. It is served if the latest run wrote nothing for this user.\n      - Rows from earlier runs have expired (E - 2d - 1us + 2d < now).\n    \"\"\"\n    # CHECK: The description says \"how many transactions the user has made to\n    # distinct merchants\", but the code returns nunique(merchant), which is the\n    # number of distinct merchants, not a transaction count. This keeps\n    # Tecton's nunique.\n    # CHECK: Because of the 2d ttl plus Tecton's \"no row emitted\" behaviour, a\n    # user whose 30d window just became empty is served the previous day's\n    # stale count, not 0. After that they get null, not 0. This keeps Tecton's\n    # behaviour.\n    df = _frame(txns)\n    day = timedelta(days=1)\n\n    now_ts = rt.pd.Timestamp(now)\n    if now_ts.tzinfo is not None:\n        now_ts = now_ts.tz_convert(\"UTC\").tz_localize(None)\n    latest_run_end = now_ts.floor(\"D\")\n    first_run_end = rt.pd.Timestamp(datetime(2022, 4, 1)) + rt.pd.Timedelta(days=1)\n\n    # k=0 is the latest run. k=1 is the previous run, still within the 2d ttl.\n    for k in (0, 1):\n        run_end = latest_run_end - k * day\n        if run_end < first_run_end:\n            break\n        if len(df) == 0:\n            break\n        w = rt.in_window(df, \"timestamp\", now - k * day, timedelta(days=30), day)\n        if len(w):\n            # A groupby row exists for this user. pandas nunique drops null\n            # merchants, as Tecton's pandas code does.\n            return int(w[\"merchant\"].nunique())\n    return None\n```",
+    "stop_reason": "end_turn",
+    "seconds": null,
+    "usage": {
+      "input": 1027,
+      "output": 3111,
+      "cache_read": 6438,
+      "cache_write": 0
+    }
+  },
+  "user_recent_transactions": {
+    "text": "```python\n# FIELDS User\n    user_recent_transactions__amt_last_distinct_10_1h_continuous: list[str] | None\n\n# RESOLVER\n@online\ndef user_recent_transactions(txns: User.transactions[Transaction.amt, Transaction.timestamp], now: User.ts) -> Features[User.user_recent_transactions__amt_last_distinct_10_1h_continuous]:\n    \"\"\"Tecton stream view user_recent_transactions (features/stream_features/user_recent_transactions.py).\n\n    The aggregation is last_distinct(10) over amt cast to str, with a continuous 1h window.\n    Like Tecton, it returns up to 10 distinct values, ordered from oldest to newest.\n    A value's position comes from its most recent occurrence in the window.\n    \"\"\"\n    # CHECK: Tecton declares this view with online=False and offline=False, so Tecton never\n    # materializes or serves it. This resolver computes it on demand. Also, amt is a float\n    # cast to str, so distinctness compares the string form (e.g. '12.5'), not the number.\n    df = _frame(txns)\n    w = rt.in_window(df, 'timestamp', now, timedelta(seconds=3600), None)\n    if not len(w):\n        return User(**{'user_recent_transactions__amt_last_distinct_10_1h_continuous': None})\n    w = w.sort_values('timestamp', kind='mergesort')\n    amts = w['amt'].astype(str).tolist()\n    seen = set()\n    newest_first = []\n    for v in reversed(amts):\n        if v in seen:\n            continue\n        seen.add(v)\n        newest_first.append(v)\n        if len(newest_first) == 10:\n            break\n    result = list(reversed(newest_first))\n    return User(**{'user_recent_transactions__amt_last_distinct_10_1h_continuous': result})\n```",
+    "stop_reason": "end_turn",
+    "seconds": null,
+    "usage": {
+      "input": 691,
+      "output": 1300,
+      "cache_read": 6438,
+      "cache_write": 0
+    }
+  },
+  "user_weekend_transaction_count_30d": {
+    "text": "```python\n# FIELDS User\n    user_weekend_transaction_count_30d__is_weekend_count_30d_1d: int\n\n# RESOLVER\n@online\ndef user_weekend_transaction_count_30d(\n    txns: User.transactions[Transaction.timestamp],\n    now: User.ts,\n) -> Features[User.user_weekend_transaction_count_30d__is_weekend_count_30d_1d]:\n    \"\"\"Tecton batch view user_weekend_transaction_count_30d (features/batch_features/user_weekend_transaction_count_30d.py).\n\n    Aggregate(count of 'is_weekend', 30d window, 1d aggregation_interval).\n    Tecton has online=False and offline=False for this view, so it is never\n    materialized there. It is ported here for parity.\n    \"\"\"\n    df = _frame(txns)\n    # Keep Tecton's feature_start_time: no data before 2022-05-01 is materialized.\n    if len(df):\n        ts = rt.pd.to_datetime(df['timestamp'])\n        start = rt.pd.Timestamp(datetime(2022, 5, 1))\n        if getattr(ts.dt, 'tz', None) is not None:\n            start = start.tz_localize('UTC')\n        df = df[ts >= start].copy()\n    # Same transformation as Tecton: is_weekend = 1 on Sat/Sun, 0 otherwise.\n    if len(df):\n        df['is_weekend'] = rt.pd.to_datetime(df['timestamp']).dt.dayofweek.isin([5, 6]).astype(int)\n    else:\n        df['is_weekend'] = rt.pd.Series(dtype=int)\n    # Batch tiled aggregation: 30d window aligned to 1d aggregation_interval boundaries.\n    w = rt.in_window(df, 'timestamp', now, timedelta(seconds=2592000), timedelta(seconds=86400))\n    # CHECK: Tecton uses function='count' on 'is_weekend'. That counts non-null values,\n    # and is_weekend is always 0 or 1, never null. So this returns the total number of\n    # transactions in the 30d window, not the number of weekend transactions. The\n    # description implies function='sum' was intended. Tecton's behaviour is kept here.\n    value = rt.aggregate(w['is_weekend'] if len(w) else rt.pd.Series(dtype=float), 'count')\n    return User(**{'user_weekend_transaction_count_30d__is_weekend_count_30d_1d': value})\n```",
+    "stop_reason": "end_turn",
+    "seconds": null,
+    "usage": {
+      "input": 643,
+      "output": 1288,
+      "cache_read": 6438,
+      "cache_write": 0
+    }
+  },
+  "user_age": {
+    "text": "```python\n# FIELDS Transaction\n    request_timestamp: str\n    user_age__user_age: int | None\n# FIELDS User\n    user_date_of_birth__user_date_of_birth: str | None\n\n# RESOLVER\n@online\ndef user_age(\n    request_timestamp: Transaction.request_timestamp,\n    user_date_of_birth__user_date_of_birth: Transaction.user.user_date_of_birth__user_date_of_birth,\n) -> Transaction.user_age__user_age:\n    \"\"\"Tecton realtime view user_age (features/realtime_features/user_age.py): the user's age in days.\"\"\"\n    # CHECK: Tecton calls datetime.fromisoformat(None) when the user has no\n    # user_date_of_birth row, which raises and fails the request. Here a missing\n    # input gives a null feature instead. Every other case matches Tecton.\n    if request_timestamp is None or user_date_of_birth__user_date_of_birth is None:\n        return None\n    # Tecton drops the request's tzinfo without converting it to UTC. The local\n    # wall-clock time is kept, so this does the same.\n    request_datetime = datetime.fromisoformat(str(request_timestamp)).replace(tzinfo=None)\n    dob_datetime = datetime.fromisoformat(str(user_date_of_birth__user_date_of_birth))\n    td = request_datetime - dob_datetime\n    # timedelta.days floors, so a negative difference rounds toward -inf, as in Tecton.\n    return td.days\n```",
+    "stop_reason": "end_turn",
+    "seconds": null,
+    "usage": {
+      "input": 469,
+      "output": 1209,
+      "cache_read": 6438,
+      "cache_write": 0
+    }
+  },
+  "transaction_user_is_adult": {
+    "text": "```python\n# FIELDS User\n    users__dob: str | None\n    transaction_user_is_adult__user_is_adult: int | None\n\n# RESOLVER\n@online\ndef transaction_user_is_adult(\n    txns: User.transactions[Transaction.timestamp],\n    dob: User.users__dob,\n    now: User.ts,\n) -> User.transaction_user_is_adult__user_is_adult:\n    \"\"\"Tecton batch view transaction_user_is_adult (features/batch_features/transaction_user_is_adult.py).\n\n    Tecton computes, for every transaction, whether the user was over 18*365 days old at\n    the transaction's timestamp. The entity-keyed lookup serves the latest such row as of\n    the last daily batch run, within the 100-day ttl.\n    \"\"\"\n    # CHECK: Tecton declares this view with online=False and offline=False, so it is never\n    # materialized or served there. This resolver keeps the computation as defined.\n    # CHECK: \"adult\" is measured as age in days > 18*365. That ignores leap days, so a user\n    # becomes \"adult\" about 4-5 days before their 18th birthday. Kept as Tecton defines it.\n    df = _frame(txns)\n    w = rt.in_window(df, 'timestamp', now, timedelta(seconds=8640000), timedelta(seconds=86400))\n    if not len(w):\n        return None\n    ts = rt.pd.Timestamp(w.iloc[-1]['timestamp'])\n    # Tecton uses an inner merge with the users table, then pd.to_datetime(dob). A null dob\n    # gives NaT, the comparison is False, and astype(int) turns that into 0.\n    d = rt.pd.to_datetime(dob) if dob is not None else None\n    if d is None or rt.pd.isna(d):\n        return 0\n    d = rt.pd.Timestamp(d)\n    # Align time zones: compare both values as naive UTC.\n    if ts.tzinfo is not None:\n        ts = ts.tz_convert('UTC').tz_localize(None)\n    if d.tzinfo is not None:\n        d = d.tz_convert('UTC').tz_localize(None)\n    # Timedelta.days floors, the same as Series.dt.days.\n    return int((ts - d).days > (18 * 365))\n```",
+    "stop_reason": "end_turn",
+    "seconds": null,
+    "usage": {
+      "input": 755,
+      "output": 2218,
+      "cache_read": 6438,
+      "cache_write": 0
+    }
+  },
+  "user_to_user_distance": {
+    "text": "```python\n# FIELDS Transaction\n    user_to_user_distance__dist_km: float | None\n    recipient_users__lat: float | None\n    recipient_users__long: float | None\n\n# RESOLVER\nimport math\n\n\n@online\ndef user_to_user_distance(\n    sender_lat: Transaction.user.user_home_location__lat,\n    sender_long: Transaction.user.user_home_location__long,\n    recipient_lat: Transaction.recipient_users__lat,\n    recipient_long: Transaction.recipient_users__long,\n) -> Transaction.user_to_user_distance__dist_km:\n    \"\"\"Tecton realtime view user_to_user_distance (features/realtime_features/user_to_user_distance.py).\n\n    Uses the haversine distance in km between the sender's and the recipient's\n    user_home_location (lat, long). The recipient comes from the same view with\n    join key user_id -> recipient_id.\n    \"\"\"\n    # CHECK: Tecton calls haversine() directly. If either user has no home\n    # location row, it gets None and raises TypeError, so the request fails.\n    # Here we return None instead of failing the whole query.\n    if sender_lat is None or sender_long is None or recipient_lat is None or recipient_long is None:\n        return None\n\n    # Same formula as haversine 2.x, with mean Earth radius 6371.0088 km.\n    lat1 = math.radians(float(sender_lat))\n    lng1 = math.radians(float(sender_long))\n    lat2 = math.radians(float(recipient_lat))\n    lng2 = math.radians(float(recipient_long))\n    dlat = lat2 - lat1\n    dlng = lng2 - lng1\n    d = math.sin(dlat * 0.5) ** 2 + math.cos(lat1) * math.cos(lat2) * math.sin(dlng * 0.5) ** 2\n    return 2 * 6371.0088 * math.asin(math.sqrt(d))\n```",
+    "stop_reason": "end_turn",
+    "seconds": null,
+    "usage": {
+      "input": 551,
+      "output": 1377,
+      "cache_read": 6438,
+      "cache_write": 0
+    }
+  },
+  "user_date_of_birth": {
+    "text": "```python\n# FIELDS User\n    users__dob: str | None\n    users__signup_timestamp: datetime | None\n    user_date_of_birth__user_date_of_birth: str | None\n\n# RESOLVER\n@online\ndef user_date_of_birth(\n    dob: User.users__dob,\n    signup_ts: User.users__signup_timestamp,\n    now: User.ts,\n) -> User.user_date_of_birth__user_date_of_birth:\n    \"\"\"Tecton batch view user_date_of_birth (features/batch_features/user_date_of_birth.py).\n\n    Attribute view over fraud_users_batch.unfiltered(). The row timestamp is\n    signup_timestamp. dob is reformatted to 'yyyy-MM-dd'.\n    batch_schedule=1d, ttl=3650d, feature_start_time=2017-01-01.\n    \"\"\"\n    # CHECK: Tecton declares this view online=False, offline=False, so Tecton never\n    # materializes or serves it. Other views (e.g. user_age) depend on it, so it is\n    # served here as if it were materialized. Confirm this is intended.\n    if dob is None or signup_ts is None:\n        return None\n\n    ts = rt.pd.Timestamp(signup_ts)\n\n    # Tecton keeps only rows inside the materialization range, which starts at\n    # feature_start_time. Signups before 2017-01-01 never get a value.\n    start = rt.pd.Timestamp(datetime(2017, 1, 1))\n    if ts.tzinfo is not None:\n        start = start.tz_localize(ts.tzinfo)\n    if ts < start:\n        return None\n\n    # Batch semantics: a signup is visible only after the daily batch run that\n    # covers its timestamp. The value expires ttl (3650 days) after signup.\n    df = rt.pd.DataFrame({\"timestamp\": [ts]})\n    w = rt.in_window(\n        df,\n        \"timestamp\",\n        now,\n        timedelta(seconds=315360000),\n        timedelta(seconds=86400),\n    )\n    if not len(w):\n        return None\n\n    # pd.to_datetime(df['dob']).dt.strftime('%Y-%m-%d')\n    parsed = rt.pd.to_datetime(dob)\n    if rt.pd.isna(parsed):\n        return None\n    return parsed.strftime(\"%Y-%m-%d\")\n```",
+    "stop_reason": "end_turn",
+    "seconds": null,
+    "usage": {
+      "input": 679,
+      "output": 2586,
+      "cache_read": 6438,
+      "cache_write": 0
+    }
+  },
+  "complex_data_type_odfv": {
+    "text": "```python\n# FIELDS Transaction\n    request_string_map: dict[str, str] | None\n    request_two_dimensional_array: list[list[str]] | None\n    request_simple_struct: dict[str, str | float | None] | None\n    complex_data_type_odfv__output_string_map: dict[str, str] | None\n    complex_data_type_odfv__output_two_dimensional_array: list[list[str]] | None\n    complex_data_type_odfv__output_simple_struct: dict[str, str | float | None] | None\n\n# RESOLVER\n@online\ndef complex_data_type_odfv(\n    string_map: Transaction.request_string_map,\n    two_dimensional_array: Transaction.request_two_dimensional_array,\n    simple_struct: Transaction.request_simple_struct,\n) -> Features[\n    Transaction.complex_data_type_odfv__output_string_map,\n    Transaction.complex_data_type_odfv__output_two_dimensional_array,\n    Transaction.complex_data_type_odfv__output_simple_struct,\n]:\n    \"\"\"Tecton realtime (python) view complex_data_type_odfv (features/realtime_features/complex_data_type.py).\n\n    Tecton changes the request values in place. Here each value is copied first,\n    so the Chalk input features are not changed. The returned values are the same.\n    A missing (None) input raises TypeError, as it does in Tecton.\n    \"\"\"\n    # Map: add a fixed key/value pair (overwrites any existing 'new_key').\n    output_string_map = dict(string_map)\n    output_string_map[\"new_key\"] = \"new_value\"\n\n    # Array(Array(String)): append a single-element row.\n    output_two_dimensional_array = [list(row) if row is not None else None for row in two_dimensional_array]\n    output_two_dimensional_array.append([\"value\"])\n\n    # Struct: clear string_field and keep float64_field (and any other fields).\n    if isinstance(simple_struct, dict):\n        output_simple_struct = dict(simple_struct)\n    else:\n        # Chalk may pass a struct as an object (e.g. a dataclass) rather than a dict.\n        output_simple_struct = {\n            \"string_field\": getattr(simple_struct, \"string_field\"),\n            \"float64_field\": getattr(simple_struct, \"float64_field\"),\n        }\n    output_simple_struct[\"string_field\"] = None\n\n    return Transaction(**{\n        \"complex_data_type_odfv__output_string_map\": output_string_map,\n        \"complex_data_type_odfv__output_two_dimensional_array\": output_two_dimensional_array,\n        \"complex_data_type_odfv__output_simple_struct\": output_simple_struct,\n    })\n```",
+    "stop_reason": "end_turn",
+    "seconds": null,
+    "usage": {
+      "input": 839,
+      "output": 1627,
+      "cache_read": 6438,
+      "cache_write": 0
+    }
+  },
+  "transaction_distance_from_home": {
+    "text": "```python\n# FIELDS Transaction\n    request_lat: float | None\n    request_long: float | None\n    transaction_distance_from_home__dist_km: float | None\n\n# RESOLVER\n@online\ndef transaction_distance_from_home(\n    request_lat: Transaction.request_lat,\n    request_long: Transaction.request_long,\n    home_lat: Transaction.user.user_home_location__lat,\n    home_long: Transaction.user.user_home_location__long,\n) -> Transaction.transaction_distance_from_home__dist_km:\n    \"\"\"Tecton realtime view transaction_distance_from_home (features/realtime_features/transaction_distance_from_home.py).\n\n    haversine((home_lat, home_long), (request_lat, request_long)) in kilometers,\n    using the formula from haversine 2.x (mean Earth radius 6371.0088 km).\n    \"\"\"\n    import math\n\n    # CHECK: Tecton's haversine() raises if any coordinate is None (for example,\n    # when the user has no home location yet), so the request fails. Here we\n    # return None instead. Confirm that downstream consumers can handle a null.\n    if home_lat is None or home_long is None or request_lat is None or request_long is None:\n        return None\n\n    lat1 = math.radians(float(home_lat))\n    lng1 = math.radians(float(home_long))\n    lat2 = math.radians(float(request_lat))\n    lng2 = math.radians(float(request_long))\n\n    dlat = lat2 - lat1\n    dlng = lng2 - lng1\n    d = math.sin(dlat * 0.5) ** 2 + math.cos(lat1) * math.cos(lat2) * math.sin(dlng * 0.5) ** 2\n\n    return 2 * 6371.0088 * math.asin(math.sqrt(d))\n```",
+    "stop_reason": "end_turn",
+    "seconds": null,
+    "usage": {
+      "input": 483,
+      "output": 1077,
+      "cache_read": 6438,
+      "cache_write": 0
+    }
+  }
+}
