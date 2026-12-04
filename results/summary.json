@@ -49,6 +49,7 @@
     "user_home_location"
   ],
   "translated_and_shipped": [
+    "transaction_distance_from_home",
     "transaction_user_is_adult",
     "user_age",
     "user_credit_card_issuer",
@@ -71,8 +72,8 @@
           },
           "cases": [],
           "smoke": {
-            "calls": 20,
-            "ok": 20,
+            "calls": 21,
+            "ok": 21,
             "first_error": null
           },
           "flags": [
@@ -131,8 +132,8 @@
             }
           ],
           "smoke": {
-            "calls": 20,
-            "ok": 20,
+            "calls": 21,
+            "ok": 21,
             "first_error": null
           },
           "flags": [
@@ -160,8 +161,8 @@
             }
           ],
           "smoke": {
-            "calls": 20,
-            "ok": 20,
+            "calls": 21,
+            "ok": 21,
             "first_error": null
           },
           "flags": [],
@@ -207,8 +208,8 @@
             }
           ],
           "smoke": {
-            "calls": 20,
-            "ok": 20,
+            "calls": 21,
+            "ok": 21,
             "first_error": null
           },
           "flags": [
@@ -225,8 +226,8 @@
           },
           "cases": [],
           "smoke": {
-            "calls": 20,
-            "ok": 20,
+            "calls": 21,
+            "ok": 21,
             "first_error": null
           },
           "flags": [
@@ -249,8 +250,8 @@
             }
           ],
           "smoke": {
-            "calls": 20,
-            "ok": 17,
+            "calls": 21,
+            "ok": 18,
             "first_error": "TypeError: Only homogeneous dicts supported, found `typing.Dict[str, object]`"
           },
           "flags": [],
@@ -266,19 +267,24 @@
           "cases": [
             {
               "origin": "SPEC",
-              "ok": false,
-              "error": "NameError: name 'math' is not defined"
+              "ok": true,
+              "expected": {
+                "transaction_distance_from_home__dist_km": 4129.09
+              },
+              "got": {
+                "transaction_distance_from_home__dist_km": 4129.091868394031
+              }
             }
           ],
           "smoke": {
-            "calls": 20,
-            "ok": 0,
-            "first_error": "NameError: name 'math' is not defined"
+            "calls": 21,
+            "ok": 21,
+            "first_error": null
           },
           "flags": [
             "Tecton passes a missing home location or request coordinate straight to haversine(), so the view raises in that case. Here it returns None, since the field is nullable Float64."
           ],
-          "passed": false
+          "passed": true
         },
         "user_age": {
           "usage": {
@@ -300,8 +306,8 @@
             }
           ],
           "smoke": {
-            "calls": 20,
-            "ok": 20,
+            "calls": 21,
+            "ok": 21,
             "first_error": null
           },
           "flags": [
@@ -329,8 +335,8 @@
             }
           ],
           "smoke": {
-            "calls": 20,
-            "ok": 20,
+            "calls": 21,
+            "ok": 21,
             "first_error": null
           },
           "flags": [
@@ -347,8 +353,8 @@
           },
           "cases": [],
           "smoke": {
-            "calls": 20,
-            "ok": 20,
+            "calls": 21,
+            "ok": 21,
             "first_error": null
           },
           "flags": [
@@ -370,8 +376,8 @@
           },
           "cases": [],
           "smoke": {
-            "calls": 20,
-            "ok": 20,
+            "calls": 21,
+            "ok": 21,
             "first_error": null
           },
           "flags": [
@@ -430,8 +436,8 @@
             }
           ],
           "smoke": {
-            "calls": 20,
-            "ok": 20,
+            "calls": 21,
+            "ok": 21,
             "first_error": null
           },
           "flags": [
@@ -459,8 +465,8 @@
             }
           ],
           "smoke": {
-            "calls": 20,
-            "ok": 20,
+            "calls": 21,
+            "ok": 21,
             "first_error": null
           },
           "flags": [
@@ -508,8 +514,8 @@
             }
           ],
           "smoke": {
-            "calls": 20,
-            "ok": 20,
+            "calls": 21,
+            "ok": 21,
             "first_error": null
           },
           "flags": [],
@@ -524,8 +530,8 @@
           },
           "cases": [],
           "smoke": {
-            "calls": 20,
-            "ok": 20,
+            "calls": 21,
+            "ok": 21,
             "first_error": null
           },
           "flags": [
@@ -548,7 +554,7 @@
             }
           ],
           "smoke": {
-            "calls": 20,
+            "calls": 21,
             "ok": 0,
             "first_error": "TypeError: Could not get type hints of feature class 'transaction' from filename /home/runner/work/feature-platform-migration-kit/feature-platform-migration-kit/generated/_check_complex_data_type_odfv.py: name 'ComplexDataTypeSimpleStruct' is not defined"
           },
@@ -577,8 +583,8 @@
             }
           ],
           "smoke": {
-            "calls": 20,
-            "ok": 20,
+            "calls": 21,
+            "ok": 21,
             "first_error": null
           },
           "flags": [
@@ -606,8 +612,8 @@
             }
           ],
           "smoke": {
-            "calls": 20,
-            "ok": 20,
+            "calls": 21,
+            "ok": 21,
             "first_error": null
           },
           "flags": [
@@ -635,8 +641,8 @@
             }
           ],
           "smoke": {
-            "calls": 20,
-            "ok": 20,
+            "calls": 21,
+            "ok": 21,
             "first_error": null
           },
           "flags": [
@@ -654,8 +660,8 @@
           },
           "cases": [],
           "smoke": {
-            "calls": 20,
-            "ok": 20,
+            "calls": 21,
+            "ok": 21,
             "first_error": null
           },
           "flags": [
@@ -678,8 +684,8 @@
           },
           "cases": [],
           "smoke": {
-            "calls": 20,
-            "ok": 20,
+            "calls": 21,
+            "ok": 21,
             "first_error": null
           },
           "flags": [
@@ -738,8 +744,8 @@
             }
           ],
           "smoke": {
-            "calls": 20,
-            "ok": 20,
+            "calls": 21,
+            "ok": 21,
             "first_error": null
           },
           "flags": [
@@ -768,8 +774,8 @@
             }
           ],
           "smoke": {
-            "calls": 20,
-            "ok": 20,
+            "calls": 21,
+            "ok": 21,
             "first_error": null
           },
           "flags": [
@@ -817,8 +823,8 @@
             }
           ],
           "smoke": {
-            "calls": 20,
-            "ok": 20,
+            "calls": 21,
+            "ok": 21,
             "first_error": null
           },
           "flags": [
@@ -836,8 +842,8 @@
           },
           "cases": [],
           "smoke": {
-            "calls": 20,
-            "ok": 20,
+            "calls": 21,
+            "ok": 21,
             "first_error": null
           },
           "flags": [
@@ -860,8 +866,8 @@
             }
           ],
           "smoke": {
-            "calls": 20,
-            "ok": 19,
+            "calls": 21,
+            "ok": 20,
             "first_error": "TypeError: Invalid type annotation for feature 'Transaction.complex_data_type_odfv__output_two_dimensional_array': list must be of scalar types, not list[list[str]] | None"
           },
           "flags": [],
@@ -887,8 +893,8 @@
             }
           ],
           "smoke": {
-            "calls": 20,
-            "ok": 20,
+            "calls": 21,
+            "ok": 21,
             "first_error": null
           },
           "flags": [
@@ -916,8 +922,8 @@
             }
           ],
           "smoke": {
-            "calls": 20,
-            "ok": 20,
+            "calls": 21,
+            "ok": 21,
             "first_error": null
           },
           "flags": [
@@ -945,8 +951,8 @@
             }
           ],
           "smoke": {
-            "calls": 20,
-            "ok": 20,
+            "calls": 21,
+            "ok": 21,
             "first_error": null
           },
           "flags": [
@@ -963,8 +969,8 @@
           },
           "cases": [],
           "smoke": {
-            "calls": 20,
-            "ok": 20,
+            "calls": 21,
+            "ok": 21,
             "first_error": null
           },
           "flags": [
@@ -1189,11 +1195,11 @@
       "values_changed_by_future_txn": 0
     },
     "local_ms_per_call_p50": {
-      "user_transaction_amount_metrics": 6.67,
-      "user_transaction_counts": 4.62,
-      "user_distinct_merchant_transaction_count_30d": 2.86,
-      "merchant_fraud_rate": 4.0,
-      "transaction_amount_is_higher_than_average": 0.06
+      "user_transaction_amount_metrics": 4.65,
+      "user_transaction_counts": 3.33,
+      "user_distinct_merchant_transaction_count_30d": 2.14,
+      "merchant_fraud_rate": 2.84,
+      "transaction_amount_is_higher_than_average": 0.05
     }
   }
 }

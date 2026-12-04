@@ -144,10 +144,10 @@
     "values_changed_by_future_txn": 0
   },
   "local_ms_per_call_p50": {
-    "user_transaction_amount_metrics": 6.67,
-    "user_transaction_counts": 4.62,
-    "user_distinct_merchant_transaction_count_30d": 2.86,
-    "merchant_fraud_rate": 4.0,
-    "transaction_amount_is_higher_than_average": 0.06
+    "user_transaction_amount_metrics": 4.65,
+    "user_transaction_counts": 3.33,
+    "user_distinct_merchant_transaction_count_30d": 2.14,
+    "merchant_fraud_rate": 2.84,
+    "transaction_amount_is_higher_than_average": 0.05
   }
 }
